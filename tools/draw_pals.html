@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+Draws Nova and Pixel for the pages outside the 3D world, from the same models
+as in the world. Start "python -m http.server" in the project folder, open
+http://localhost:8000/tools/draw_pals.html, and save the pictures under
+neuroscope/ui/scenes/web/ with the names shown.
+-->
+<html lang="en"><meta charset="utf-8"><title>Draw Nova and Pixel</title>
+<body style="background:#101724;color:#fff;font:14px sans-serif">
+<script src="../neuroscope/ui/scenes/web/vendor/three.bundle.js"></script>
+<script src="../neuroscope/ui/scenes/web/pals.js"></script>
+<script>
+const T = THREE, SIZE = 192, FINE = 3, TAU = 2 * Math.PI;
+const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(SIZE * FINE, SIZE * FINE, false); renderer.setPixelRatio(1); renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+const scene = new T.Scene(), sun = new T.DirectionalLight("#EAF2FF", 1.9); sun.position.set(3, 6, 8);
+scene.environment = new T.PMREMGenerator(renderer).fromScene(new T.RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.45;
+scene.add(new T.HemisphereLight("#D6E4FF", "#1A2438", 1.0), sun);
+const camera = new T.PerspectiveCamera(22, 1, 0.1, 100);
+
+// name: who, number of frames, frames in a second, first second, pose, turn, and how the camera sees it
+const SHEETS = {
+  "pixel-calm": ["pixel", 40, 16, 2.0, { sit: 1 }, -0.30, [0.16, 6.4]],
+  "pixel-talk": ["pixel", 40, 16, 5.3, { sit: 1, talk: true }, -0.30, [0.16, 6.4]],
+  "pixel-fly": ["pixel", 16, 16 * 6 / TAU, 1.0, { haste: 0.9 }, -1.05, [0.05, 7.4]],
+  "nova-calm": ["nova", 40, 16, 0.6, { flutter: true }, 0.3, [0.42, 10.6]],
+};
+window.sheets = {};
+(async () => {
+  for (const [name, [who, count, fps, from, pose, turn, [high, far]]] of Object.entries(SHEETS)) {
+    const pal = NeuroPals[who](), sheet = Object.assign(document.createElement("canvas"), { width: SIZE * count, height: SIZE }), pen = sheet.getContext("2d");
+    await pal.ready; pal.group.traverse((m) => { if (m.material) m.material.alphaToCoverage = false; });     // the pictures keep a clear background
+    pal.group.rotation.y = turn; scene.add(pal.group); camera.position.set(0, high, far); camera.lookAt(0, high, 0); pen.imageSmoothingQuality = "high";
+    for (let n = 0; n < count; n++) {
+      const t = from + n / fps; pal.pose({ t, beat: pose.flutter ? 0.5 * Math.sin(t * 5) : 0, ...pose });
+      renderer.render(scene, camera); pen.drawImage(renderer.domElement, n * SIZE, 0, SIZE, SIZE);
+    }
+    scene.remove(pal.group); sheets[name] = sheet;
+    document.body.append(Object.assign(document.createElement("p"), { textContent: name + ".webp" }), sheet);
+  }
+  window.finished = true;
+})();
+</script>
+</body></html>

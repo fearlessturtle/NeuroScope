@@ -1,0 +1,13 @@
+# Dependencies of the online demo. The host installs this file because it
+# sits beside the entry point.
+#
+# cl-sdk is left out on purpose. Its licence (CC BY-NC 4.0) does not clearly
+# cover a public website, and the demo does not need it.
+streamlit>=1.57,<1.70
+plotly>=6.0
+matplotlib>=3.9
+pandas>=2.2
+numpy>=2.0
+scipy>=1.14
+networkx>=3.3
+h5py>=3.11
