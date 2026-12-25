@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Browsers keep these files. The version makes them fetch new ones. -->
+<title>NeuroScope scene</title>
+<link rel="stylesheet" href="scene.css?v=7.2.2">
+</head>
+<body>
+<div id="stage" role="img"></div>
+<div id="title"></div>
+<div id="hero" hidden><h2></h2><p></p><div id="hero-state"><i></i><span></span></div></div>
+<div id="legend" hidden><b></b><div><span id="high"></span><i></i><span id="low"></span></div></div>
+<div id="tip" hidden></div>
+<div id="bar">
+  <button id="play" type="button" hidden></button>
+  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Time" hidden>
+  <output id="clock" hidden></output>
+  <button id="speed" type="button" title="Playback speed" hidden>1x</button>
+  <span class="space"></span>
+  <button id="turn" type="button" aria-pressed="false">Rotate</button>
+  <button id="home" type="button">Reset view</button>
+</div>
+<script src="vendor/three.bundle.js?v=7.2.2"></script>
+<script src="scene.js?v=7.2.2"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* Nova and Pixel in the corner of a page, drawn from pictures. */
+.st-key-ns_pixel { position: absolute; width: 0; height: 0; overflow: hidden; }
+#ns-pals { --main: #3F93FF; --back: #090D14; --text: #E6EDF7; --soft: #A9B6C8; --type: "JetBrains Mono", ui-monospace, monospace; position: fixed; inset: 0; z-index: 9990; pointer-events: none; font: 13px/1.55 var(--type); color: var(--text); }
+#ns-pals.living { --main: #1FE0A8; --back: #02150F; }
+#ns-pals.modern, #ns-pals.classic { --type: "Source Sans", sans-serif; }
+.block-container { padding-bottom: 150px; }
+#ns-pals [hidden] { display: none !important; }
+#ns-pals button { font: 500 12px/1 var(--type); color: var(--text); cursor: pointer; pointer-events: auto; border: 1px solid rgb(116 140 176 / 0.4); border-radius: 4px; background: #131C2A; padding: 8px 11px; }
+#ns-pals button:hover { border-color: var(--main); color: #FFF; }
+#ns-pals button.strong { background: var(--main); border-color: var(--main); color: #05070B; font-weight: 700; }
+#ns-pals button:focus-visible { outline: 2px solid #FFB454; outline-offset: 2px; }
+
+#ns-pals .pal { position: absolute; left: 0; top: 0; width: 96px; height: 96px; background-repeat: no-repeat; background-size: auto 100%; animation: ns-frames 2.5s steps(40) infinite alternate; }
+#ns-pals .nova { width: 104px; height: 104px; z-index: 1; }
+#ns-pals .pixel, #ns-pals .words, #ns-pals .mark { z-index: 2; }
+#ns-pals button.pixel { padding: 0; border: 0; background-color: transparent; border-radius: 40%; transition: translate 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
+#ns-pals .pixel.fly { animation: ns-frames 0.8s steps(16) infinite; }
+#ns-pals .pixel.flip { scale: -1 1; }
+#ns-pals.still .pal { animation: none; transition: none; }
+@keyframes ns-frames { to { background-position-x: calc(-1 * var(--film)); } }
+
+#ns-pals .words { position: absolute; left: 0; top: 0; width: min(330px, calc(100vw - 24px)); padding: 12px 15px 13px; pointer-events: auto; background: var(--back); border: 1px solid var(--main); border-radius: 6px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.55); }
+#ns-pals .words::after { content: ""; position: absolute; left: var(--tail, 75%); bottom: -7px; width: 12px; height: 12px; margin-left: -6px; rotate: 45deg; background: var(--back); border: solid var(--main); border-width: 0 1px 1px 0; }
+#ns-pals .words.below::after { bottom: auto; top: -7px; border-width: 1px 0 0 1px; }
+#ns-pals .words b { color: #BFE0FF; font-weight: 600; }
+#ns-pals .words p { margin: 3px 0 10px; font-size: 13px; }
+#ns-pals .row { display: flex; flex-wrap: wrap; gap: 7px; }
+#ns-pals .mark { position: absolute; left: 0; top: 0; border: 2px solid var(--main); border-radius: 8px; box-shadow: 0 0 22px rgb(63 147 255 / 0.4); }
+#ns-pals .call { position: absolute; right: 14px; bottom: 12px; }
+@media (max-width: 640px) { #ns-pals .pal { width: 72px; height: 72px; } #ns-pals .nova { display: none; } }
+@media print { #ns-pals { display: none; } }
+@media (prefers-reduced-motion: reduce) { #ns-pals .pal { animation: none; transition: none; } }

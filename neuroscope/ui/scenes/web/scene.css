@@ -1,0 +1,75 @@
+@font-face { font-family: Oxanium; src: url(fonts/oxanium.woff2) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; }
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  position: relative;
+  background: #070C17; color: #E8EEF7;
+  font: 13px/1.45 "JetBrains Mono", ui-monospace, monospace;
+  border: 1px solid #1C2A44; border-radius: 12px;
+}
+#stage, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#stage canvas:active { cursor: grabbing; }
+
+#title {
+  position: absolute; left: 18px; top: 14px; max-width: 60%; pointer-events: none;
+  font: 600 15px/1.3 Oxanium, sans-serif; letter-spacing: 0.01em;
+}
+#hero { position: absolute; left: 36px; top: 50%; transform: translateY(-54%); width: min(42%, 460px); pointer-events: none; }
+#hero h2 { font: 600 clamp(24px, 3.5vw, 44px)/1.08 Oxanium, sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+#hero p { margin-top: 16px; color: #A9B8CF; font: 14px/1.6 "Source Sans", "Source Sans 3", system-ui, sans-serif; }
+#hero-state { margin-top: 20px; display: flex; align-items: center; gap: 10px; color: #CCE3FD; }
+#hero-state i { width: 74px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #6AABF1 var(--on, 0%), #1C2A44 0); }
+
+#legend { position: absolute; right: 18px; top: 14px; text-align: right; color: #A9B8CF; font-size: 12px; pointer-events: none; }
+#legend b { font-weight: 500; color: #E8EEF7; }
+#legend div { display: flex; flex-direction: column; align-items: flex-end; margin-top: 6px; gap: 4px; }
+#legend i { width: 8px; height: 110px; border-radius: 4px; background: linear-gradient(0deg, #10203A, #0F4A96 25%, #257DE0 50%, #6AABF1 75%, #CCE3FD); }
+
+#tip {
+  position: absolute; pointer-events: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+  background: rgba(7, 12, 23, 0.94); border: 1px solid #338CED; color: #E8EEF7; font-size: 12px;
+}
+#bar { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 10px; }
+#bar .space { flex: 1; }
+#seek { flex: 0 1 420px; min-width: 60px; accent-color: #338CED; }
+#clock { min-width: 70px; color: #CCE3FD; font-variant-numeric: tabular-nums; }
+button {
+  font: 500 12px/1 "JetBrains Mono", monospace; color: #CCE3FD; cursor: pointer; white-space: nowrap;
+  padding: 8px 11px; border-radius: 7px; border: 1px solid #263A5C; background: rgba(12, 20, 36, 0.86);
+}
+button:hover, button[aria-pressed="true"] { border-color: #338CED; color: #FFF; }
+:focus-visible { outline: 2px solid #6AABF1; outline-offset: 2px; }
+
+@media (max-width: 620px) {
+  #hero { left: 18px; right: 18px; top: 18px; transform: none; width: auto; }
+  #hero p { font-size: 13px; margin-top: 8px; }
+  #hero-state { margin-top: 8px; }
+  #bar { left: 10px; right: 10px; gap: 7px; }
+  #home, #turn { padding: 8px; }
+}
+
+body.living { background: #030F0D; border-color: #14463B; color: #E4FFF7; }
+.living #hero p, .living #legend { color: #A8D6CA; }
+.living #hero-state, .living #clock, .living button { color: #C9FFF1; }
+.living #hero-state i { background: linear-gradient(90deg, #1FE0A8 var(--on, 0%), #14463B 0); }
+.living #legend i { background: linear-gradient(0deg, #0A2C26, #0B6150 25%, #12A583 50%, #5EDDB8 75%, #D6FFF1); }
+.living #tip { background: rgba(3, 15, 13, 0.94); border-color: #12A583; }
+.living #seek { accent-color: #12A583; }
+.living button { border-color: #1C5A4C; background: rgba(6, 32, 28, 0.86); }
+.living button:hover, .living button[aria-pressed="true"] { border-color: #1FE0A8; color: #FFF; }
+
+body.lab { background: #07090D; border-color: #232D3B; border-radius: 4px; color: #E6EDF7; }
+.lab #title, .lab #hero h2, .lab #hero p { font-family: "JetBrains Mono", monospace; }
+.lab #title::before { content: "// "; color: #338CED; }
+.lab #hero h2 { letter-spacing: -0.05em; font-size: clamp(22px, 3vw, 38px); }
+.lab #legend i { background: linear-gradient(0deg, #141C28, #0F4A96 25%, #257DE0 50%, #6AABF1 75%, #DCEBFF); }
+.lab button { border-color: #334155; background: rgba(11, 14, 19, 0.9); border-radius: 3px; }
+
+.lesson > #bar, .lesson > #title { display: none; }
+.lesson-bar { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lesson-bar [aria-pressed="true"] { background: #1F6FCB; }
+.lesson-bar output { margin-left: auto; color: #E6EDF7; white-space: pre; }
+.lesson-tag { position: absolute; left: 14px; top: 12px; padding: 5px 9px; border-radius: 3px; background: #2A2013; color: #FFC988; font-size: 11.5px; }
