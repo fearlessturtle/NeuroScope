@@ -1,0 +1,20 @@
+[theme]
+base = "dark"
+primaryColor = "#338CED"
+backgroundColor = "#07090D"
+secondaryBackgroundColor = "#11161F"
+textColor = "#E6EDF7"
+borderColor = "#232D3B"
+
+[server]
+# Only this computer can open the app. It has no login, and it can start a
+# recording on a connected device.
+address = "localhost"
+# In MB. For larger files, enter the path instead.
+maxUploadSize = 1000
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
