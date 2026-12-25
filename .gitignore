@@ -1,0 +1,29 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Private settings
+.env
+.streamlit/secrets.toml
+
+# Recordings and results
+/data/
+/sessions/
+/reports/
+
+# Cortical Labs documentation. It has no licence that allows copying it.
+# See https://github.com/Cortical-Labs/cl-api-doc
+neuroscope/cl-api-doc/
+
+# Systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+/_backup_before_*/
