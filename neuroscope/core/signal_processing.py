@@ -1,10 +1,4 @@
-"""
-Filtering, referencing, baseline correction, normalization and artifacts.
-
-Every function takes ``signals`` as samples x channels (or one channel as a
-1-D array) and returns the same shape, so all channels are processed at once.
-docs/METHODS.md describes the assumptions and limits of each method.
-"""
+"""Filtering, referencing, baseline correction, normalization and artifacts."""
 
 from __future__ import annotations
 
@@ -23,11 +17,11 @@ from scipy.signal import (
 
 FILTER_KINDS = ("lowpass", "highpass", "bandpass")
 
-# Scales a median absolute deviation to the SD of a normal distribution.
+# MAD to SD (normal distribution)
 MAD_TO_SD = 1.4826
 
 
-# Enough samples for a stable median. More only costs time.
+# enough for a stable median
 _ROBUST_SAMPLES = 100_000
 
 
@@ -38,7 +32,7 @@ def robust_scale(data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     Long signals are estimated from evenly spaced samples.
     """
     step = max(1, len(data) // _ROBUST_SAMPLES)
-    # One channel after the other in memory makes the median much faster.
+    # contiguous channels: faster median
     part = np.ascontiguousarray(data[::step].T)
     centre = np.median(part, axis=1)
     spread = np.median(np.abs(part - centre[:, None]), axis=1)
@@ -79,13 +73,10 @@ def filter_signals(
     high_hz: float | None = None,
     order: int = 4,
 ) -> np.ndarray:
-    """
-    Zero-phase Butterworth filter.
+    """Zero-phase Butterworth filter.
 
     ``low_hz`` is the lower edge of the band that is kept (highpass and
-    bandpass). ``high_hz`` is the upper edge (lowpass and bandpass). The
-    filter runs forwards and backwards, so it adds no delay but the
-    attenuation at each edge is 6 dB instead of 3 dB.
+    bandpass).
     """
     data = as_matrix(signals)
     rate = check_sampling_rate(sampling_rate_hz)
@@ -132,11 +123,10 @@ def notch_filter(
     quality: float = 30.0,
     harmonics: int = 1,
 ) -> np.ndarray:
-    """
-    Remove mains interference at ``frequency_hz`` and its harmonics.
+    """Remove mains interference at ``frequency_hz`` and its harmonics.
 
     ``harmonics`` counts the frequencies removed, starting with the mains
-    frequency itself. Those above half the sampling rate are skipped.
+    frequency itself.
     """
     data = as_matrix(signals)
     rate = check_sampling_rate(sampling_rate_hz)
@@ -159,12 +149,10 @@ def notch_filter(
 
 
 def common_reference(signals: np.ndarray, method: str = "median") -> np.ndarray:
-    """
-    Reduce noise shared by all channels by subtracting it.
+    """Reduce noise shared by all channels by subtracting it.
 
     Also removes real activity that is common to all channels, and creates
-    small negative correlations between them. Do not use it before measuring
-    network-wide synchrony.
+    small negative correlations between them.
     """
     data = as_matrix(signals)
     if data.shape[1] < 3:
@@ -193,11 +181,10 @@ def correct_baseline(signals: np.ndarray, method: str = "median") -> np.ndarray:
 
 
 def normalize(signals: np.ndarray, method: str = "zscore") -> np.ndarray:
-    """
-    Put channels on a common scale. The result has no physical unit.
+    """Put channels on a common scale. The result has no physical unit.
 
     zscore: mean 0 and SD 1. robust: median 0 and scaled MAD 1, less
-    affected by spikes. minmax: 0 to 1. Constant channels become 0.
+    affected by spikes. minmax: 0 to 1.
     """
     data = as_matrix(signals)
     if method == "zscore":
@@ -210,7 +197,7 @@ def normalize(signals: np.ndarray, method: str = "zscore") -> np.ndarray:
     else:
         raise ValueError(f"Unknown normalization method: {method}")
 
-    # Rounding leaves a tiny spread on a constant channel.
+    # rounding noise on constant channels
     flat = scale <= 1e-12 * np.maximum(1.0, np.abs(centre))
     result = (data - centre) / np.where(flat, 1.0, scale)
     result[:, flat] = 0.0
@@ -297,18 +284,7 @@ def detect_artifacts(
     flat_ms: float = 20.0,
     start_s: float = 0.0,
 ) -> Artifacts:
-    """
-    Find samples that are unlikely to be neural.
-
-    A stretch is marked when it goes beyond ``threshold_sd`` robust standard
-    deviations from the channel's median, or stays exactly constant for
-    ``flat_ms``.
-
-    With ``keep_spikes``, an event is left alone when its width at half
-    height is 0.1 to 1.5 ms, as for an extracellular spike. That needs a
-    sampling rate of at least 20 kHz to be told apart reliably, so below
-    that every large event is marked.
-    """
+    """Find samples that are unlikely to be neural."""
     data = as_matrix(signals)
     rate = check_sampling_rate(sampling_rate_hz)
     if threshold_sd <= 0:
@@ -366,12 +342,10 @@ def remove_artifacts(
     method: str = "interpolate",
     padding: int = 0,
 ) -> np.ndarray:
-    """
-    Replace marked samples by a straight line (interpolate) or by the
+    """Replace marked samples by a straight line (interpolate) or by the
     channel's median (blank). ``padding`` widens each marked stretch.
 
-    The replaced stretches hold no information. A channel that is marked
-    everywhere is refused, because nothing would be left to work from.
+    The replaced stretches hold no information.
     """
     data = as_matrix(signals).copy()
     bad = np.asarray(mask, dtype=bool)

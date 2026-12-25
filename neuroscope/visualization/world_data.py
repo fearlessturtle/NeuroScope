@@ -1,8 +1,7 @@
 """
 What the 3D world shows, as plain data.
 
-Columns, flashes, links, traces and spectra are results. The cells and the
-surroundings are drawn by ``world.js`` and hold no measurement.
+Columns, flashes, links, traces and spectra are results.
 """
 
 from __future__ import annotations
@@ -78,7 +77,7 @@ def traces_part(recording: Recording, seconds: float = 2.0) -> dict[str, Any]:
         recording.signals[:int(seconds * rate), columns], dtype=float
     )
     signals = signals - np.nanmedian(signals, axis=0)
-    # The largest value of each step, so that short spikes stay visible.
+    # keep short spikes visible
     size = max(1, int(np.ceil(len(signals) / TRACE_POINTS)))
     rows = len(signals) // size
     steps = np.nan_to_num(signals[:rows * size]).reshape(rows, size, -1)
@@ -93,11 +92,10 @@ def traces_part(recording: Recording, seconds: float = 2.0) -> dict[str, Any]:
 
 
 def lesson_part(played: Played) -> dict[str, Any]:
-    """
-    The double slit, judged by the first taught network before and after.
+    """The double slit, judged by the first taught network before and after.
 
-    Each trial: whether the path was watched, where the electrons landed, the
-    answer of the network, and whether it was right.
+    Each trial: whether the path was watched, where the electrons landed,
+    the answer of the network, and whether it was right.
     """
     return {
         when: [{"watched": f["game"][0], "landed": f["game"][1:],

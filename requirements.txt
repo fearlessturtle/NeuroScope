@@ -1,4 +1,4 @@
-# Needs Python 3.12 or newer (required by cl-sdk).
+# Python 3.12+
 
 # App and charts
 streamlit>=1.57,<1.70
@@ -12,12 +12,11 @@ scipy>=1.14
 networkx>=3.3
 h5py>=3.11
 
-# Cortical Labs CL SDK: `import cl` and the CL1 simulator. Its licence is
-# CC BY-NC 4.0 (no commercial use). NeuroScope also runs without it.
+# CL SDK, optional. Licence: CC BY-NC 4.0 (no commercial use)
 cl-sdk>=1.0.0,<2
 
-# Optional, for live data from the Open Ephys GUI:
+# Open Ephys live data:
 #   pip install "pyzmq>=26"
-# Optional, for the tests:
+# Tests:
 #   pip install "pytest>=8" "tables>=3.10" "pyzmq>=26"
-# Explorepy needs its own Python environment. See docs/DATA_SOURCES.md.
+# Explorepy: see docs/DATA_SOURCES.md

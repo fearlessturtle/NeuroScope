@@ -1,8 +1,7 @@
 """
 Three-dimensional views of channel activity and connectivity.
 
-Everything drawn comes from the analysis. Positions are those of the
-electrodes where the layout is known. They are never positions of neurons.
+Everything drawn comes from the analysis.
 """
 
 from __future__ import annotations
@@ -55,7 +54,7 @@ def _scene(figure: go.Figure, title: str, height: int, z: str) -> go.Figure:
     figure.update_layout(
         margin={"l": 0, "r": 0, "t": 48, "b": 0},
         showlegend=False,
-        # Keeps the camera where the user left it when data updates.
+        # keep the camera
         uirevision="keep",
         scene={
             "xaxis": hidden, "yaxis": hidden,
@@ -201,11 +200,9 @@ def animated_scene(
     title: str = "",
     max_frames: int = 120,
 ) -> go.Figure:
-    """
-    Activity over time with a play button and a time slider.
+    """Activity over time with a play button and a time slider.
 
-    ``activity`` has a row for each time and a column for each channel. Long
-    tables are averaged down to ``max_frames`` steps.
+    ``activity`` has a row for each time and a column for each channel.
     """
     times, data = average_frames(recording, activity, max_frames)
     channels = list(recording.channel_ids)

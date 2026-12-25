@@ -1,8 +1,7 @@
 """
 Fits a recording to the protocol that was played while it was made.
 
-A device sends a pulse a little later than planned. The recording knows when
-it really came, so the times of the trials are taken from there.
+A device sends a pulse a little later than planned.
 """
 
 from __future__ import annotations
@@ -29,11 +28,9 @@ def pulse_times(recording: Recording) -> tuple[np.ndarray, np.ndarray]:
 
 
 def align(recording: Recording, protocol: Protocol) -> Protocol:
-    """
-    The protocol with the times at which its pulses were really recorded.
+    """The protocol with the times at which its pulses were really recorded.
 
-    Phases keep their length and move with the first pulse. A ValueError says
-    why a recording does not belong to the protocol.
+    Phases keep their length and move with the first pulse.
     """
     if not recording.has_spikes:
         raise ValueError(f"{recording.name} holds no spikes.")
@@ -59,7 +56,7 @@ def align(recording: Recording, protocol: Protocol) -> Protocol:
                 f"{1000 * abs(late[n]):.0f} ms off. That is too far from the "
                 "protocol to compare the responses."
             )
-        # Pulses of one moment may be listed in any order.
+        # any order
         for moment in np.unique(due):
             here = due == moment
             if sorted(channels[here]) != sorted(

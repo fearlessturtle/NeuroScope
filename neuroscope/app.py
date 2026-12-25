@@ -1,15 +1,14 @@
 """
 The NeuroScope app.
 
-Start it with ``python app.py`` from the project folder. ``streamlit run
-app.py`` and ``streamlit run neuroscope/app.py`` work as well.
+Start it with ``python app.py`` from the project folder.
 """
 
 import sys
 from pathlib import Path
 
 ROOT = str(Path(__file__).resolve().parent.parent)
-if ROOT not in sys.path:    # needed when Streamlit runs this file directly
+if ROOT not in sys.path:    # for direct Streamlit runs
     sys.path.insert(0, ROOT)
 
 from neuroscope.ui.shell import run  # noqa: E402

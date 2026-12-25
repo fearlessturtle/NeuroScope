@@ -1,25 +1,7 @@
 """
 A simulated culture that can change.
 
-The simulator of cl-sdk ignores pulses, and the response model of the
-Experiment Builder answers them but never changes. This network has three
-ways of changing, and **all three are written into it**:
-
-1. **Pairing.** When electrode B gets a pulse within 100 ms after electrode A,
-   the path from A grows towards the electrodes that B drives, more so
-   when B comes soon and when both pulses are strong. A then answers partly
-   like B. Weak test pulses change little.
-2. **Tiring.** Every pulse leaves its own path weaker. It recovers with time.
-3. **Coupling.** Pulses make more electrodes take part in the network bursts
-   that arise by themselves.
-
-What pairing and coupling add is partly kept and partly forgotten. Each way
-can be switched off. A culture with all of them off is the test of an
-analysis: it must find nothing there.
-
-The numbers are invented and were fitted to no measurement. A result shows
-that a protocol and its analysis can find such a change, not that living
-cells change in this way.
+What pairing and coupling add is partly kept and partly forgotten.
 """
 
 from __future__ import annotations
@@ -36,27 +18,27 @@ from neuroscope.integrations.cortical_labs.layout import (
 
 FIRST_ANSWER_S = 0.003
 REFRACTORY_S = 0.003
-HALF_CURRENT_UA = 0.5     # current at which half of the full answer is reached
+HALF_CURRENT_UA = 0.5     # current for half the response
 PAIR_FROM_S, PAIR_TO_S = 0.005, 0.1
 PAIR_FADE_S = 0.04
 BLOCK_S = 1.0
-JOIN, JOIN_MORE = 0.35, 0.55    # chance to take part in a network burst
+JOIN, JOIN_MORE = 0.35, 0.55    # chance to join a burst
 
 
 @dataclass(frozen=True)
 class CultureSettings:
     """Invented values. Zero switches a way of changing off."""
 
-    rate_hz: float = 1.0          # spontaneous spikes per second and electrode
-    answer: float = 0.8           # spikes next to an electrode, strong pulse
-    reach: float = 1.0            # reach of a pulse, in electrode distances
+    rate_hz: float = 1.0          # spontaneous spikes/s
+    answer: float = 0.8           # spikes per strong pulse
+    reach: float = 1.0            # pulse reach, in electrode distances
     bursts_per_minute: float = 6.0
-    pairing: float = 0.06         # share of the way per strong pair
-    tiring: float = 0.08          # share lost per pulse
+    pairing: float = 0.06         # gain per strong pair
+    tiring: float = 0.08          # loss per pulse
     recovery_s: float = 30.0
-    coupling: float = 0.01        # share of the way per pulse
-    lasting: float = 0.5          # share of a change that is not forgotten
-    forget_s: float = 300.0       # time in which the rest falls to 37%
+    coupling: float = 0.01        # gain per pulse
+    lasting: float = 0.5          # share that is kept
+    forget_s: float = 300.0       # decay time
 
     def check(self) -> "CultureSettings":
         limits = {
@@ -79,12 +61,9 @@ class CultureSettings:
 
 
 class LearningCulture:
-    """
-    Spikes in order of time, in seconds.
+    """Spikes in order of time, in seconds.
 
-    Pulses and time must move forward. Spontaneous spikes come from their own
-    random numbers, so two cultures with the same seed fire alike until their
-    treatment differs.
+    Pulses and time must move forward.
     """
 
     def __init__(self, settings: CultureSettings, seed: int) -> None:
@@ -106,8 +85,8 @@ class LearningCulture:
             * self.usable
         )
         self.talent = float(traits.lognormal(-0.045, 0.3))
-        self.short = np.zeros_like(self.direct)    # paired paths, forgotten
-        self.long = np.zeros_like(self.direct)     # paired paths, kept
+        self.short = np.zeros_like(self.direct)    # fading part
+        self.long = np.zeros_like(self.direct)     # lasting part
         self.join_short = self.join_long = 0.0
         self.fresh = np.ones(CHANNEL_COUNT)
         self.last_pulse = np.full(CHANNEL_COUNT, -np.inf)
@@ -115,8 +94,8 @@ class LearningCulture:
         self._last_spike = np.full(CHANNEL_COUNT, -np.inf)
         self._times: list[np.ndarray] = []
         self._channels: list[np.ndarray] = []
-        self._ready = 0.0          # spontaneous spikes exist up to here
-        self._changed = 0.0        # time of the last forgetting
+        self._ready = 0.0          # simulated up to here
+        self._changed = 0.0        # last decay
         self.now = 0.0
 
     def paths(self) -> np.ndarray:
@@ -176,8 +155,7 @@ class LearningCulture:
             s.pairing * self.talent * strength * self.last_strength[first]
             * np.exp(-(pause[first] - PAIR_FROM_S) / PAIR_FADE_S)
         ))
-        # Only what is still missing is added, so the path cannot grow beyond
-        # the one it copies.
+        # never beyond the copied path
         now = self.short[first] + self.long[first]
         change = size[:, None] * np.maximum(0.0, self.direct[later] - now)
         self.long[first] += s.lasting * change
@@ -195,8 +173,7 @@ class LearningCulture:
             )
             for _ in range(random.poisson(s.bursts_per_minute / 60 * BLOCK_S)):
                 begin = start + random.uniform(0, BLOCK_S)
-                # As many random numbers whatever the coupling is, so that a
-                # treated culture and its twin have the same bursts.
+                # same draws for twins, so same bursts
                 joins = random.random(CHANNEL_COUNT)
                 many = 1 + random.poisson(1.5, CHANNEL_COUNT)
                 wait = random.exponential(0.04, (CHANNEL_COUNT, 12))
@@ -218,7 +195,7 @@ class LearningCulture:
         later = times >= until
         self._times, self._channels = [times[later]], [channels[later]]
         times, channels = times[~later], channels[~later]
-        # A spike may have been due before the last call. It comes now.
+        # overdue spikes
         times = np.maximum(times, self.now)
         order = np.lexsort((times, channels))
         times, channels = times[order], channels[order]

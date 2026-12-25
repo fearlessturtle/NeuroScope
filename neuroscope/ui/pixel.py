@@ -1,9 +1,8 @@
 """
 Pixel, the cat that explains the pages, and Nova beside it.
 
-``lines`` is what Pixel says about a page, and ``THINGS`` what it says about
-the charts and numbers that it finds there by their titles. A page that is
-missing here still gets a line, so new pages work without a change.
+``lines`` is what Pixel says about a page, and ``THINGS`` what it says
+about the charts and numbers that it finds there by their titles.
 """
 
 from __future__ import annotations
@@ -88,8 +87,7 @@ PAGES = {
     ],
 }
 
-# The start of a title: what it means. The first match counts, so a longer
-# title stands before a shorter one that begins the same.
+# title prefix: text; longer prefixes first
 _RATE = ("How often a contact fires, in spikes per second. A high value means "
          "busy.")
 _LINKS = ("Dots are contacts and lines join those that act together. Clumps "

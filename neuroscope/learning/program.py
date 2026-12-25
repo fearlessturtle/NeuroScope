@@ -1,9 +1,8 @@
 """
 A protocol as a program for the CL API of Cortical Labs.
 
-NeuroScope hands the program out and runs it in the simulator of cl-sdk, but
-never on a device. The program uses documented calls and stops when it finds a
-physical CL1.
+NeuroScope hands the program out and runs it in the simulator of cl-sdk,
+but never on a device.
 """
 
 from __future__ import annotations
@@ -11,7 +10,7 @@ from __future__ import annotations
 from neuroscope.exports.files import safe_name
 from neuroscope.learning.protocol import Protocol
 
-TICKS_PER_SECOND = 100      # one tick is the finest step of a stimulus
+TICKS_PER_SECOND = 100      # finest step
 
 
 def program_name(key: str, protocol: Protocol) -> str:

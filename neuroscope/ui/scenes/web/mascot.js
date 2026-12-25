@@ -1,9 +1,4 @@
-/*
- * Nova and Pixel on the pages outside the 3D world. Pixel greets you once on
- * each page, explains it when you click or rest the pointer on the cat, and
- * flies to the charts that the page shows. In quiet moments the cat circles
- * around Nova. The texts come from ui/pixel.py.
- */
+// Nova and Pixel on ordinary pages. Texts from ui/pixel.py.
 const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || "" });
 const clamp = (v, a, b) => Math.min(Math.max(b, a), Math.max(a, v));
 const kept = (store, key, value) => { try { if (value === undefined) return store.getItem(key); store.setItem(key, value); } catch { /* storage can be off */ } return null; };
@@ -67,7 +62,6 @@ class Pals {
     const step = (now) => {
       if (!this.rounding) return;
       const t = (now - begin) / LONG; if (t >= 1 || this.lines) { this.settle(); return; }
-      // It starts and ends at the cat's own place, on Nova's right.
       const a = 2 * Math.PI * TURNS * (t * t * (3 - 2 * t)), join = Math.min(1, 6 * t, 6 * (1 - t)), near = Math.sin(a), R = box * 0.86;
       const x = cx + Math.min(R, innerWidth - 8 - S / 2 - cx) * Math.cos(a), y = cy + box * 0.24 * near - box * 0.10 * Math.cos(a), k = join * join * (3 - 2 * join);
       this.pixel.style.zIndex = near < 0 ? "0" : "2";
@@ -98,7 +92,7 @@ class Pals {
     const told = new Set(), seen = this.things().filter((t) => this.visible(t.node) && !told.has(t.text) && told.add(t.text));
     return [...this.data.lines.map((text) => ({ text })), ...seen.slice(0, 6)];
   }
-  // The pointer rests on a chart: Pixel explains it, once.
+  // explain a chart, once
   over(e) {
     if (this.hidden || e.pointerType === "touch") return;
     const node = e.target.closest?.('[data-testid="stPlotlyChart"], [data-testid="stMetric"], iframe');
@@ -115,7 +109,7 @@ class Pals {
   ask() {
     clearTimeout(this.resting); clearTimeout(this.greeting);
     if (!this.lines) { this.say(this.about()); return; }
-    // By now the charts are there, so the greeting goes on with them.
+    // charts are ready
     if (this.greets) { this.greets = false; this.lines = this.about(); }
     if (this.line < this.lines.length - 1) { this.line++; this.stay = 0; this.tell(); } else this.hush();
   }

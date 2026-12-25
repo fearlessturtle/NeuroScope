@@ -16,14 +16,10 @@ COLUMNS = [
 def burst_participation(
     spikes: pd.DataFrame, bursts: pd.DataFrame, channel_ids: list[int]
 ) -> pd.DataFrame:
-    """
-    Describe the part that every channel takes in network bursts.
+    """Describe the part that every channel takes in network bursts.
 
     ``median_delay_ms`` is the time from the first spike of a burst to the
-    channel's own first spike in it. A channel that fires all the time joins
-    and leads bursts by chance, so compare with its firing rate. An early
-    channel need not be the cause of a burst: electrodes see only a small
-    part of the culture.
+    channel's own first spike in it.
     """
     data = validate_spikes(spikes).sort_values("timestamp_s")
     times = data["timestamp_s"].to_numpy()

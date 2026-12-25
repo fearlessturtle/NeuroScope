@@ -30,7 +30,7 @@ def recording(alpha_uv: float, seed: int = 0, rate: float = 160.0,
 
 def test_a_known_rise_is_measured_in_decibels():
     found = eyes.measure(recording(10.0, 1), recording(100.0, 2))
-    # Ten times the amplitude is a hundred times the power, which is 20 dB.
+    # 10x amplitude = 20 dB
     assert found["band_change_db"]["Alpha"] == pytest.approx(19, abs=1.5)
     assert abs(found["band_change_db"]["Beta"]) < 2
 
@@ -92,11 +92,11 @@ def test_the_published_result_is_complete_and_says_where_it_comes_from():
 
 def test_the_published_result_shows_the_known_effect():
     found = eyes.published()
-    assert found["median_db"] > 3            # at least twice the power
+    assert found["median_db"] > 3
     assert found["p_value"] < 0.001
     back = [found["electrode_db"][e] for e in eyes.ELECTRODES]
     middle = found["electrode_db"]["Cz"]
-    assert min(back) > middle                # largest at the back
+    assert min(back) > middle
 
 
 def test_electrode_places_are_sane():

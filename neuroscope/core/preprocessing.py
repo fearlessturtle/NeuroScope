@@ -4,16 +4,7 @@ import pandas as pd
 
 
 def preprocess_spikes(spikes, channel_count=None):
-    """
-    Validate and clean spike event data.
-
-    Required columns:
-        timestamp_s
-        channel
-
-    Returns:
-        cleaned_spikes, report
-    """
+    """Validate and clean spike event data."""
 
     required = {"timestamp_s", "channel"}
 
@@ -80,15 +71,11 @@ def preprocess_waveforms(
     baseline_correction=False,
     baseline_samples=20
 ):
-    """
-    Validate waveform records and optionally apply
+    """Validate waveform records and optionally apply
     baseline correction.
 
-    Baseline correction subtracts the median of the
-    initial samples from the entire waveform.
-
-    Returns:
-        processed_waveforms, report
+    Baseline correction subtracts the median of the initial samples from the
+    entire waveform.
     """
 
     processed = []

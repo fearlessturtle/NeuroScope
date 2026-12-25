@@ -32,7 +32,7 @@ def spectrum(
         keep &= frequencies <= max_hz
     x, y = frequencies[keep], values[keep]
     if len(x) > 5_000:
-        # Keep the highest point of each stretch, so no peak disappears.
+        # keep the peaks
         size = int(np.ceil(len(x) / 5_000))
         whole = len(x) // size * size
         blocks = y[:whole].reshape(-1, size, y.shape[1])

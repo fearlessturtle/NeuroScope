@@ -144,11 +144,10 @@ def test_the_same_seed_gives_the_same_spikes():
 
 def test_responses_count_only_what_follows_a_stimulus():
     protocol = Timeline("g", {"A": together("A", (9,), 1.0)}).block(
-        "p", ["A"] * 3, 2.0).done()          # pulses at 1, 3 and 5 s
+        "p", ["A"] * 3, 2.0).done()          # pulses at 1, 3, 5 s
     recording = replace(
         engine.simulate(protocol, FIXED, 1),
         spikes=pd.DataFrame({
-            # artifact, two answers, too late; nothing; one answer, ground
             "timestamp_s": [1.001, 1.010, 1.020, 1.5, 5.03, 5.031],
             "channel": [9, 9, 10, 9, 20, 0],
         }))
@@ -230,8 +229,7 @@ def test_nothing_is_found_in_a_culture_that_cannot_change(key):
 
 @pytest.mark.parametrize("game", tasks.GAMES)
 def test_games_are_learned_only_if_feedback_changes_something(game):
-    # The double slit is the hardest one, because twelve electrons often look
-    # like the wrong pattern. It needs the standard size.
+    # needs the standard size
     hard = game == "Double slit"
     settings = tasks.RewardSettings(game=game, sessions=3 if hard else 2)
     learned = engine.run("reward", settings, 10 if hard else 8, seed=1)
@@ -239,7 +237,7 @@ def test_games_are_learned_only_if_feedback_changes_something(game):
                        cultures=8, seed=1)
     assert learned.verdict == "changed", learned.statement
     assert fixed.verdict != "changed", fixed.statement
-    # Twins that cannot learn play the same game, whatever they feel.
+    # without learning, same game
     assert fixed.tests["difference"].iloc[0] == pytest.approx(0)
 
 

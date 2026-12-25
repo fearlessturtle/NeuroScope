@@ -7,10 +7,9 @@ textColor = "#E6EDF7"
 borderColor = "#232D3B"
 
 [server]
-# Only this computer can open the app. It has no login, and it can start a
-# recording on a connected device.
+# This computer only: the app has no login
 address = "localhost"
-# In MB. For larger files, enter the path instead.
+# MB
 maxUploadSize = 1000
 
 [browser]

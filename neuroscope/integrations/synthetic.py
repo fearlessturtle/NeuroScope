@@ -1,9 +1,7 @@
 """
 Synthetic signals with known properties, for testing and demonstration.
 
-Nothing here is a model of real tissue. The shapes and rates are chosen so
-that every analysis has something to find and a known answer to compare with,
-which is stored in ``source_metadata["ground_truth"]``.
+Nothing here is a model of real tissue.
 """
 
 from __future__ import annotations
@@ -81,13 +79,10 @@ def synthetic_mea(
     seed: int = 0,
     stimulus_interval_s: float | None = None,
 ) -> Recording:
-    """
-    A micro-electrode array recording with network bursts.
+    """A micro-electrode array recording with network bursts.
 
     Two groups of channels (the lower and upper half) take turns bursting,
     so activity is strongly related inside a group and hardly between them.
-    With ``stimulus_interval_s``, events are added and every fourth channel
-    answers them 15 to 40 ms later.
     """
     if duration_s <= 0 or channels < 2 or sampling_rate_hz < 5_000:
         raise ValueError(
@@ -130,7 +125,7 @@ def synthetic_mea(
             for stimulus in stimuli:
                 train.append(stimulus + random.uniform(0.015, 0.04, 2))
         times = np.sort(np.concatenate(train))
-        # A neuron cannot fire twice within its refractory period.
+        # refractory period
         kept: list[float] = []
         for t in times:
             if not kept or t - kept[-1] >= 0.003:
@@ -183,7 +178,7 @@ def synthetic_mea(
             })
 
     table = channel_table(channels)
-    table["role"] = "recording"    # every synthetic channel carries signal
+    table["role"] = "recording"
     return Recording(
         name="Synthetic MEA recording",
         source=SOURCE_NAME,
@@ -228,12 +223,10 @@ def synthetic_eeg(
     rhythm_uv: float = 15.0,
     seed: int = 0,
 ) -> Recording:
-    """
-    Slow signals with a rhythm that the first ``coupled`` channels share.
+    """Slow signals with a rhythm that the first ``coupled`` channels share.
 
     Every later channel has its own rhythm of the same frequency, with a
-    phase that drifts independently. ``lag_ms`` delays each coupled channel
-    after the one before it.
+    phase that drifts independently.
     """
     if duration_s <= 0 or not 0 <= coupled <= channels or channels < 1:
         raise ValueError("Invalid settings for synthetic slow signals.")

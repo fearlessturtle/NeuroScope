@@ -7,12 +7,10 @@ from neuroscope.visualization.theme import ACCENT, SEQUENTIAL, style
 
 
 def channel_position(channel, one_based=False):
-    """
-    Convert channel ID to an 8x8 grid position.
+    """Convert channel ID to an 8x8 grid position.
 
-    The default CL1 layout numbers channels down each column:
-    0-7 in the first column, 8-15 in the second, and so on
-    (see cl-api-doc/CL-00. Hello, Neurons.ipynb).
+    The default CL1 layout numbers channels down each column: 0-7 in the
+    first column, 8-15 in the second, and so on (see cl-api-doc/CL-00.
     """
     index = int(channel) - (1 if one_based else 0)
 
@@ -67,7 +65,7 @@ def channel_activity_stats(spikes, start_s=None, end_s=None):
 
     channels = sorted(data["channel"].unique())
 
-    # Detect common zero-based (0-63) or one-based (1-64) IDs.
+    # zero-based (0-63) or one-based (1-64)
     one_based = (
         0 not in channels
         and 64 in channels
@@ -75,8 +73,7 @@ def channel_activity_stats(spikes, start_s=None, end_s=None):
         and max(channels) <= 64
     )
 
-    # For incomplete one-based datasets without channel 64,
-    # retain the IDs as zero-based unless the data proves otherwise.
+    # zero-based unless the data says otherwise
     counts = selected.groupby("channel").size().to_dict()
 
     rows = []
@@ -128,7 +125,6 @@ def create_electrode_map(stats):
                 "Firing rate: %{customdata[1]:.2f} Hz"
                 "<extra></extra>"
             ),
-            # Pale fills need dark numbers.
             textfont=dict(color=[
                 "#0B0B0B" if share > 0.6 else "#E8EEF7" for share in
                 stats["spike_count"] / max(1, stats["spike_count"].max())

@@ -44,7 +44,7 @@ def test_a_network_that_cannot_change_learns_nothing():
     played = teach(Lesson(Food.name, 5, 6, learning=0.0))
     parts = [played.scores.query("condition == @c")["score"].to_numpy()
              for c in (TAUGHT, SCRAMBLED, SILENT)]
-    # Without learning the three groups are the same networks in the same game.
+    # without learning, same results
     assert np.array_equal(parts[0], parts[1])
     assert np.array_equal(parts[0], parts[2])
     assert np.array_equal(played.connections["before"],
@@ -74,12 +74,12 @@ def test_the_double_slit_shows_what_landed_and_judges_the_answer():
     pulses = game.sense()
     assert pulses.shape == (400, len(SENSE))
     assert (pulses.sum(1) == DoubleSlit.electrons).all()
-    # Stripes: bright, dark, dark, bright, on each half of the screen.
+    # bright, dark, dark, bright
     bright = pulses[:, [0, 3, 4, 7]].sum(1) / DoubleSlit.electrons
     assert bright[~watched].mean() > 0.78
     assert abs(bright[watched].mean() - 0.5) < 0.04
     assert game.picture(5) == [int(watched[5]), *landed[5].round(3)]
-    # Answer 1 says that somebody watched.
+    # answer 1: watched
     outcome = game.act(np.ones(400, dtype=int))
     assert np.array_equal(outcome == GOOD, watched)
     assert not np.array_equal(game.landed, landed)
@@ -89,7 +89,6 @@ def test_the_qubit_turns_for_sure_and_answers_by_chance():
     game = QubitLock(4, np.random.default_rng(0))
     game.place[:] = [1, 7, 1, 0]
     assert game.sense().argmax(1).tolist() == [1, 7, 1, 0]
-    # Towards up is good. Away from it, or away from up itself, is not.
     assert game.act(np.array([0, 2, 2, 0])).tolist() == [GOOD, GOOD, BAD, BAD]
     assert game.place.tolist() == [0, 0, 2, 7]
     many = QubitLock(40_000, np.random.default_rng(1))
@@ -105,7 +104,6 @@ def test_food_calls_moves_towards_the_food_good():
     game.at[:], game.turn[:] = 3, 0
     game.food[:] = [[3, 6], [6, 3], [0, 3], [3, 0]]
     assert game.sense().argmax(1).tolist() == [0, 2, 6, 4]
-    # Ahead, right and left are right. Walking on with the food behind is not.
     assert game.act(np.array([1, 2, 0, 1])).tolist() == [GOOD] * 3 + [BAD]
     assert game.at[0].tolist() == [3, 4] and game.at[1].tolist() == [3, 3]
 

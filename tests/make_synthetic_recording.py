@@ -1,10 +1,7 @@
 """
 Write a SYNTHETIC recording in the CL1 HDF5 layout.
 
-The spikes are generated here. They are not a biological measurement and
-do not come from a CL1. The tables match those of cl-sdk 1.0.1.
-
-    python tests/make_synthetic_recording.py
+The spikes are generated here.
 """
 
 from pathlib import Path
@@ -66,11 +63,9 @@ def write_recording(
     include_raw_samples=False,
     **attributes
 ):
-    """
-    Write a recording from (timestamp_frames, channel) pairs.
+    """Write a recording from (timestamp_frames, channel) pairs.
 
-    Timestamps are written exactly as given. Spike number i has a peak
-    of about 50 + i % 50 µV. Pass an attribute as None to leave it out.
+    Timestamps are written exactly as given.
     """
 
     root_attributes = {

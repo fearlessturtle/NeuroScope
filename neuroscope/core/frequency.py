@@ -1,9 +1,8 @@
 """
 Frequency analysis: spectra, band power, dominant frequency, spectrogram.
 
-The frequency step of a spectrum is the sampling rate divided by the window
-length. A fixed window that suits one device hides everything of interest on
-another, so windows here are chosen from the frequency step that is needed.
+The frequency step of a spectrum is the sampling rate divided by the
+window length.
 """
 
 from __future__ import annotations
@@ -15,8 +14,7 @@ from scipy.integrate import trapezoid
 
 from neuroscope.core.signal_processing import as_matrix, check_sampling_rate
 
-# Common EEG bands. Their edges vary a little between authors, and their
-# functional names come from scalp and field recordings in whole brains.
+# common EEG bands, limits vary by author
 BANDS: dict[str, tuple[float, float]] = {
     "Delta": (0.5, 4.0),
     "Theta": (4.0, 8.0),
@@ -25,10 +23,10 @@ BANDS: dict[str, tuple[float, float]] = {
     "Gamma": (30.0, 45.0),
 }
 
-# Extra band for micro-electrode recordings, where spikes have their energy.
+# spike band
 SPIKE_BAND = {"Spike band": (300.0, 3000.0)}
 
-# A band needs a few cycles of its slowest rhythm to be measured.
+# cycles needed per band
 MIN_CYCLES = 3
 
 
@@ -36,7 +34,6 @@ def bands_for(modality: str) -> dict[str, tuple[float, float]]:
     """Bands offered for a modality. MEA recordings add the spike band."""
     if modality == "eeg":
         return dict(BANDS)
-    # Electrodes inside or under tissue pick up faster field activity.
     wide = {**BANDS, "Gamma": (30.0, 100.0)}
     return {**wide, **SPIKE_BAND} if modality == "mea" else wide
 
@@ -93,12 +90,9 @@ def power_spectral_density(
     sampling_rate_hz: float,
     resolution_hz: float = 0.5,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Power spectral density by Welch's method, in units squared per Hz.
+    """Power spectral density by Welch's method, in units squared per Hz.
 
-    Averages Hann-windowed segments that overlap by half. Returns the
-    frequencies and a frequencies x channels array. The step is coarser than
-    ``resolution_hz`` when the recording is too short for it.
+    Averages Hann-windowed segments that overlap by half.
     """
     data = as_matrix(signals)
     rate = check_sampling_rate(sampling_rate_hz)
@@ -142,12 +136,9 @@ def dominant_frequency(
     low_hz: float | None = None,
     high_hz: float | None = None,
 ) -> np.ndarray:
-    """
-    Frequency of the highest spectral peak in a range, for each channel.
+    """Frequency of the highest spectral peak in a range, for each channel.
 
-    Zero frequency is never considered. Channels without power give NaN.
-    Noise also has a highest point, so check the spectrum before reading
-    this as a rhythm.
+    Zero frequency is never considered.
     """
     power = power[:, None] if np.ndim(power) == 1 else power
     chosen = frequencies > 0
@@ -168,12 +159,9 @@ def band_power(
     channel_ids: list[int],
     bands: dict[str, tuple[float, float]],
 ) -> pd.DataFrame:
-    """
-    Integrate the spectrum over each band.
+    """Integrate the spectrum over each band.
 
-    ``power`` is in units squared. ``relative_power`` is the share of the
-    total over all given bands. A band with fewer than 2 spectral points
-    gives NaN.
+    ``power`` is in units squared.
     """
     power = power[:, None] if np.ndim(power) == 1 else power
     names = list(bands)
@@ -244,11 +232,10 @@ def spectrogram(
     overlap: float = 0.75,
     max_hz: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """
-    Power over time and frequency for one channel.
+    """Power over time and frequency for one channel.
 
     Returns frequencies, window centres in seconds, and power (frequencies x
-    times). A longer window gives finer frequency steps but blurs time.
+    times).
     """
     data = as_matrix(signal)
     rate = check_sampling_rate(sampling_rate_hz)

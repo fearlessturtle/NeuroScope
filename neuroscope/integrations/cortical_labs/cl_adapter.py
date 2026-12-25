@@ -1,12 +1,10 @@
 """
 Live data from the Cortical Labs CL API.
 
-On a CL1, the installed ``cl`` package talks to the hardware. On any other
-computer the public ``cl-sdk`` package is a simulator. ``cl.is_simulator()``
-tells them apart, and the result labels all data collected here.
-
-``cl`` is imported only when a connection is made, so NeuroScope works
-without it. NeuroScope never stimulates: it makes no call to ``stim()``.
+On a CL1, the installed ``cl`` package talks to the hardware. On any
+other computer the public ``cl-sdk`` package is a simulator.
+``cl.is_simulator()`` tells them apart, and the result labels all data
+collected here.
 """
 
 from __future__ import annotations
@@ -39,7 +37,7 @@ SOURCE_NAME = "Cortical Labs CL API"
 
 
 def _load_cl() -> ModuleType:
-    # The simulator would otherwise also start its own web page.
+    # no web page from the simulator
     os.environ.setdefault("CL_SDK_VISUALISATION", "0")
     try:
         import cl
@@ -122,7 +120,7 @@ class CorticalLabsStream(LiveSource):
         )
 
     def chunks(self) -> Iterator[StreamChunk]:
-        # NeuroScope only watches, so a late tick is not an error here.
+        # late ticks are fine: read only
         loop = self._neurons.loop(
             ticks_per_second=self.ticks_per_second,
             stop_after_seconds=self.stop_after_s,

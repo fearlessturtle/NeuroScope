@@ -15,7 +15,7 @@ from neuroscope.integrations.cortical_labs.layout import (
     PULSE_STEP_US,
 )
 
-# Programs for the CL API decide 100 times per second.
+# CL API: 100 ticks/s
 STEP_MS = 10
 LONGEST_MS = 1_000
 USABLE = tuple(c for c in range(CHANNEL_COUNT) if c not in NOT_STIMULABLE)
@@ -107,7 +107,7 @@ def sequence(name: str, channels: tuple[int, ...], current_ua: float,
     ), current_ua)
 
 
-# Electrodes far apart, so that their responses hardly overlap.
+# far apart: little overlap
 SITE_A = (10, 17, 18)
 SITE_B = (45, 46, 53)
 

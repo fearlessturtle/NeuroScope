@@ -1,16 +1,9 @@
 """
 Runs closed-loop experiments. On simulators only.
 
-There are two ways to run a plan:
-
-- ``run_model``: NeuroScope's own response model. Fast, and without cl-sdk.
-- ``run_simulator``: the same model inside the simulator of cl-sdk, with the
-  calls that a CL1 program uses: ``cl.open``, ``neurons.loop`` and
-  ``neurons.stim``. It runs in its own process, so that it cannot disturb a
-  live recording.
-
-**NeuroScope never stimulates a CL1.** This module holds its only calls to
-``stim()``, and the run ends before them unless ``cl.is_simulator()`` is True.
+**NeuroScope never stimulates a CL1.** This module holds its only calls
+to ``stim()``, and the run ends before them unless ``cl.is_simulator()``
+is True.
 """
 
 from __future__ import annotations
@@ -171,7 +164,7 @@ def _simulator_run(
                     for s in result.spikes
                 ]
                 spikes += found
-                # The times at which the simulator really sent the pulses.
+                # actual pulse times
                 pulses += [
                     (int(s.timestamp) - origin) / RATE for s in result.stims
                     if int(s.channel) == plan.stimulate_channels[0]

@@ -1,8 +1,8 @@
 """
 Compare recordings.
 
-One recording per condition cannot show that a condition caused a change, so
-this module describes differences and gives no p-values.
+One recording per condition cannot show that a condition caused a
+change, so this module describes differences and gives no p-values.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from neuroscope.core.recording import EEG, Recording
 from neuroscope.core.signal_processing import robust_scale
 from neuroscope.core.spike_analysis import firing_rate_by_channel
 
-# Frequency comparison reads at most this much signal from each recording.
+# max signal read per recording
 MAX_SIGNAL_S = 60.0
 
 

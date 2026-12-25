@@ -115,7 +115,7 @@ def test_the_world_has_a_way_round_without_webgl(open_page):
 def test_every_page_is_explained_and_can_be_reached():
     places = {p.title for p in (explain.ARRAY, *explain.PLACES)}
     assert places <= TITLES
-    # These are about the app itself, or explained in the learning lab.
+    # not in the world
     assert TITLES - places == {
         WORLD, "Dashboard", "Guide", "Settings", *PAGES["Neural Learning Lab"]
     }

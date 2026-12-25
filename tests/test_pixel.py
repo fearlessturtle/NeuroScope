@@ -31,7 +31,7 @@ def test_a_new_page_gets_a_line_too():
 
 
 def test_every_text_can_be_reached():
-    # A shorter title that begins the same must come later.
+    # longer prefix first
     for start, text in pixel.THINGS.items():
         assert start == start.lower()
         assert explained(start) == text, start

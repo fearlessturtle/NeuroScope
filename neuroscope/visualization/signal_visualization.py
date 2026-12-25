@@ -25,11 +25,9 @@ MAX_POINTS = 4_000
 def thin(
     times: np.ndarray, values: np.ndarray, points: int = MAX_POINTS
 ) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Reduce a trace for drawing without losing its peaks.
+    """Reduce a trace for drawing without losing its peaks.
 
-    Keeps the smallest and largest sample of every stretch. Taking every
-    n-th sample would hide spikes.
+    Keeps the smallest and largest sample of every stretch.
     """
     if len(values) <= points:
         return times, values
@@ -276,11 +274,11 @@ def waveform_overlay(
     """Up to 100 single waveforms and their mean."""
     time_ms = np.arange(waveforms.shape[1]) * step_ms
     shown = waveforms[:: max(1, len(waveforms) // 100)][:100]
-    # Joined into one trace with gaps, which draws much faster.
+    # one trace with gaps is faster
     x = np.tile(np.append(time_ms, np.nan), len(shown))
     y = np.column_stack([shown, np.full(len(shown), np.nan)]).ravel()
     figure = go.Figure([
-        # Not Scattergl, which is always drawn on top and would hide the mean.
+        # Scattergl would cover the mean
         go.Scatter(
             x=x, y=y, mode="lines", name="Single waveforms",
             line={"width": 1, "color": MUTED}, opacity=0.35, hoverinfo="skip",

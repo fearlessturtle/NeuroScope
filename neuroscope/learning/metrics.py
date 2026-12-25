@@ -1,9 +1,7 @@
 """
 Learning-related measures. Each one has a written definition.
 
-Everything that NeuroScope already calculates comes from ``core``. What is
-added here are measures of responses and of change. The ones marked ``own``
-are working definitions of this program, not established measures of learning.
+Everything that NeuroScope already calculates comes from ``core``.
 """
 
 from __future__ import annotations
@@ -24,7 +22,7 @@ from neuroscope.learning.stimuli import USABLE
 @dataclass(frozen=True)
 class Definition:
     text: str
-    own: bool = False      # a working definition of this program
+    own: bool = False      # working definition
 
 
 DEFINITIONS: dict[str, Definition] = {
@@ -177,11 +175,9 @@ def with_voltage(
     recording: Recording, start_s: float, seconds: float = 5.0,
     electrodes: int = 8, noise_uv: float = 5.0, spike_uv: float = 60.0,
 ) -> Recording:
-    """
-    Draw a voltage signal for simulated spikes: noise plus spike shapes.
+    """Draw a voltage signal for simulated spikes: noise plus spike shapes.
 
-    The simulated culture has no voltage of its own. This one lets the signal
-    measures be tried, and says nothing that the spikes do not.
+    The simulated culture has no voltage of its own.
     """
     if recording.is_real:
         raise ValueError("A recording of a device is never given a made-up "

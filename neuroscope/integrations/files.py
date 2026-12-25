@@ -38,17 +38,7 @@ def load_neural_file(
     sampling_rate_hz=None,
     content="auto"
 ):
-    """
-    Load a CSV or TSV file of spike events or voltage samples.
-
-    time_unit: seconds, milliseconds, microseconds or samples.
-    sampling_rate_hz: required when time_unit is "samples".
-    content: "spike_events", "continuous", or "auto", which treats
-        any file with a voltage column as a continuous recording.
-
-    Returns:
-        data, report
-    """
+    """Load a CSV or TSV file of spike events or voltage samples."""
 
     if content not in ("auto", "spike_events", "continuous"):
         raise ValueError("Unsupported content type.")

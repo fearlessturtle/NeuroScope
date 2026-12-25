@@ -1,11 +1,7 @@
 """
 Navigation: find the target between obstacles.
 
-A walker stands on a small field with walls. A scent spreads from the target
-through the open cells, so its strength falls with the length of the way and
-not with the straight distance. The network feels in which of four directions
-the scent is strongest, and whether the target is near or far. It is told
-whether each move was good.
+A walker stands on a small field with walls.
 """
 
 from __future__ import annotations
@@ -17,7 +13,7 @@ import numpy as np
 
 from neuroscope.core.teaching import BAD, GOOD, SENSE
 
-# # is an obstacle.
+# '#' is an obstacle
 PLAN = (
     "........",
     ".##..#..",
@@ -75,8 +71,8 @@ class Maze:
         self.target = np.zeros((count, 2), dtype=int)
         self.found = np.zeros(count, dtype=int)
         self.bumps = np.zeros(count, dtype=int)
-        self.shortest = np.zeros(count)     # steps that were needed so far
-        self.walked = np.zeros(count)       # steps that were taken for them
+        self.shortest = np.zeros(count)     # steps needed
+        self.walked = np.zeros(count)       # steps taken
         self._since = np.zeros(count)
         self._need = np.zeros(count)
         self._place(np.ones(count, dtype=bool))
@@ -124,7 +120,7 @@ class Maze:
         clear = self._left(ahead) >= 0
         self.bumps += walk & ~clear
         self.at = np.where((walk & clear)[:, None], ahead, self.at)
-        # Only walking is compared with the shortest way, not turning.
+        # turns do not count
         self._since += walk
         there = (self.at == self.target).all(axis=1)
         self.found += there

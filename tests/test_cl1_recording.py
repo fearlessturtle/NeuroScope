@@ -26,7 +26,7 @@ from neuroscope.core.spike_analysis import (
     waveform_features,
 )
 
-# Frames at 25,000 per second, so 2,500 frames are 0.1 s.
+# 25,000 frames/s
 SPIKES = [(0, 0), (2_500, 63), (5_000, 7), (7_500, 7), (249_999, 12)]
 SECONDS = [0.0, 0.1, 0.2, 0.3, 9.99996]
 CHANNELS = [0, 63, 7, 7, 12]
@@ -91,7 +91,7 @@ def test_unsorted_spikes_keep_their_own_waveforms(path):
 
     check(spikes)
     assert [w["channel"] for w in waveforms] == CHANNELS
-    # Spike 4 in the file is the earliest one.
+    # the earliest spike
     np.testing.assert_array_equal(waveforms[0]["samples"], waveform(54))
 
 

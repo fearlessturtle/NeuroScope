@@ -1,19 +1,4 @@
-"""
-Read recordings in the Open Ephys Binary format.
-
-Written from the published format description, so it needs no Open Ephys
-package. https://open-ephys.github.io/gui-docs/User-Manual/Data-formats/Binary-format.html
-
-    Record Node N/experimentN/recordingN/
-        structure.oebin                    JSON description
-        continuous/<stream>/continuous.dat int16, one value per channel in turn
-        continuous/<stream>/sample_numbers.npy   (timestamps.npy before 0.6)
-        continuous/<stream>/timestamps.npy       seconds, from 0.6
-        events/<stream>/TTL*/...
-
-A folder can hold many recordings and streams. They may have different
-sampling rates, so one stream is opened at a time.
-"""
+"""Read recordings in the Open Ephys Binary format."""
 
 from __future__ import annotations
 
@@ -36,7 +21,7 @@ SOURCE_NAME = "Open Ephys Binary recording"
 class BinaryStream:
     """One continuous stream inside a recording folder."""
 
-    folder: Path                # the folder with structure.oebin
+    folder: Path                # holds structure.oebin
     info: dict[str, Any]
     gui_version: str
 
@@ -55,7 +40,7 @@ class BinaryStream:
 
     @property
     def data_folder(self) -> Path:
-        # The header is untrusted, so it must not lead out of the recording.
+        # untrusted path: stay inside the folder
         base = (self.folder / "continuous").resolve()
         folder = (base / self.info["folder_name"].strip("/\\")).resolve()
         if not folder.is_relative_to(base):
@@ -123,11 +108,10 @@ def open_stream(
     modality: str = OTHER,
     include_adc: bool = False,
 ) -> Recording:
-    """
-    Load part of one stream as a recording in microvolts.
+    """Load part of one stream as a recording in microvolts.
 
-    Analog inputs (ADC) are in volts and are not neural, so they are left out
-    unless ``include_adc`` is set. They are then converted to microvolts too.
+    Analog inputs (ADC) are in volts and are not neural, so they are left
+    out unless ``include_adc`` is set.
     """
     info = stream.info
     rate = float(info["sample_rate"])
@@ -255,8 +239,7 @@ def _events(
     if numbers is None:
         return None
     new = _version(stream.gui_version) >= (0, 6)
-    # The part after the first dot names the stream. The part before it is
-    # the plugin that made the event, which can differ.
+    # "plugin.stream": keep the stream
     suffix = stream.info["folder_name"].strip("/\\").split(".", 1)[-1]
     rows = []
     for folder in sorted((stream.folder / "events").glob("*/TTL*")):

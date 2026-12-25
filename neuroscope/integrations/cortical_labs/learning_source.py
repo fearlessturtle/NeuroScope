@@ -19,7 +19,6 @@ class LearningSource(SimulatorDataSource):
     def __init__(self, seed: int, **settings: float) -> None:
         self._seed, self._settings = seed, CultureSettings(**settings)
         self._culture: LearningCulture | None = None
-        # Pulses of one moment arrive one electrode at a time.
         self._waiting: tuple[float, float, list[int]] | None = None
 
     @property

@@ -1,5 +1,4 @@
-# Settings of the online demo. The app itself uses the file at the root of
-# the repository, which only accepts connections from the same computer.
+# Online demo
 [theme]
 base = "dark"
 primaryColor = "#338CED"
@@ -9,9 +8,8 @@ textColor = "#E8EEF7"
 borderColor = "#1E2A40"
 
 [server]
-# A hosted demo has to accept connections from outside.
 address = "0.0.0.0"
-# In MB. Only experiment plans can be uploaded.
+# MB
 maxUploadSize = 5
 
 [browser]

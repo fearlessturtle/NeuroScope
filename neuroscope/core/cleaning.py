@@ -39,11 +39,10 @@ class CleaningSteps:
 
 
 def clean(recording: Recording, steps: CleaningSteps) -> Recording:
-    """
-    Apply the chosen steps and note each one in the history.
+    """Apply the chosen steps and note each one in the history.
 
     Artifacts go first, because a filter would smear them over their
-    surroundings. The reference leaves out ground and reference electrodes.
+    surroundings.
     """
     if not recording.has_signals:
         raise ValueError("This recording has no signal.")

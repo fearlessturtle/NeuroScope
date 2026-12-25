@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.2.3
+
+- Shorter comments and docstrings. Nothing in the app changes.
+
 ## 7.2.2
 
 - Comments in the code are shorter. Nothing in the app changes.

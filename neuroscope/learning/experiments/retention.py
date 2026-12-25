@@ -115,7 +115,7 @@ def conclude(tables: dict[str, pd.DataFrame], s: RetentionSettings,
             compare("Immediate change, trained against control",
                     now, now_c, paired),
         ]
-        # Without twins, the mean of the control group is taken off.
+        # no twins: subtract the control mean
         first = now - now_c if paired else now - now_c.mean()
         second = later - later_c if paired else later - later_c.mean()
         kept = ratio_interval(second.to_numpy(), first.to_numpy())

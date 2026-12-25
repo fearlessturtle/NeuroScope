@@ -34,7 +34,7 @@ from neuroscope.learning.statistics import compare, test_table
 from neuroscope.learning.stimuli import SITE_A, SITE_B, together
 
 BEFORE, PAIRING, PAUSE, AFTER = "before", "pairing", "pause", "after"
-TERRITORY = 12        # electrodes that count as belonging to B
+TERRITORY = 12        # electrodes counted as B
 
 
 @dataclass(frozen=True)
@@ -56,7 +56,7 @@ def protocols(s: AssociativeSettings, seed: int) -> dict[str, Protocol]:
     stimuli = {"A": together("A", SITE_A, s.current_ua),
                "B": together("B", SITE_B, s.current_ua)}
     delay = round(s.delay_ms / 10) / 100
-    # Unpaired: as many of both, as far apart as possible.
+    # unpaired: same count, far apart
     gaps = {TREATED: delay, CONTROL: s.pair_interval_s / 2}
     found = {}
     for group, gap in gaps.items():
@@ -79,7 +79,7 @@ def measure(run: Run, s: AssociativeSettings) -> dict[str, pd.DataFrame]:
         (phase, name): r.by_channel(r.of(phase=phase, stimulus=name))
         for phase in (BEFORE, AFTER) for name in "AB"
     }
-    # Electrodes that answer B much more than A before any pairing.
+    # prefer B over A before pairing
     lead = means[BEFORE, "B"] - means[BEFORE, "A"]
     territory = np.argsort(-np.nan_to_num(lead, nan=-np.inf))[:TERRITORY]
     rows = []
@@ -97,8 +97,7 @@ def measure(run: Run, s: AssociativeSettings) -> dict[str, pd.DataFrame]:
                                              means[phase, "B"]),
             "a_variability": metrics.variability(trials["spikes"]),
         })
-    # Each A of the pairing: spikes in the electrodes of B before B comes.
-    # It is the only moment in the training when A can be seen alone.
+    # response to A alone, before B
     during = []
     times = run.recording.spikes["timestamp_s"].to_numpy()
     where = run.recording.spikes["channel"].to_numpy()

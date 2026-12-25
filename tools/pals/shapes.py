@@ -1,10 +1,8 @@
 """
 Solid shapes as distance functions, and swept locks of hair.
 
-A shape is a function that gives the distance to its surface for many points
-at once, negative inside. Shapes melt into each other with ``join``, which
-gives round, organic transitions. ``mesh`` turns a shape into triangles.
-Y is up and Z points to the viewer.
+A shape is a function that gives the distance to its surface for many
+points at once, negative inside.
 """
 
 from __future__ import annotations

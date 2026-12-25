@@ -1,12 +1,8 @@
 """
 The Neural Learning Engine: from settings to a session.
 
-    session = run("habituation", cultures=10, seed=1)
-    print(session.statement)
-
-Every culture goes through the whole protocol by itself: baseline, stimuli,
-rests and tests. Its spikes become responses, the responses become one table
-for each measure, and only then are the cultures compared.
+Every culture goes through the whole protocol by itself: baseline,
+stimuli, rests and tests.
 """
 
 from __future__ import annotations
@@ -159,12 +155,9 @@ def _collect(collected: dict[str, list[pd.DataFrame]], experiment: Experiment,
 
 def analyse(key: str, settings: Any, runs: list[tuple[Protocol, Recording]],
             seed: int = 1) -> Session:
-    """
-    The same analysis for recordings that were made elsewhere.
+    """The same analysis for recordings that were made elsewhere.
 
-    Each pair is one culture. Cultures of the two groups are different ones,
-    so they are compared as independent groups. ``seed`` is the one that the
-    protocols were made with.
+    Each pair is one culture.
     """
     experiment, settings = prepare(key, settings)
     if key == "reward":

@@ -1,10 +1,10 @@
 """
 A catalogue of public datasets, and careful downloads from it.
 
-NeuroScope ships no data. The catalogue (``dataset_catalog.json``) records
-where each dataset comes from, its licence and how to cite it. Nothing is
-downloaded until the user confirms, and the licence and citation are saved
-next to every file.
+NeuroScope ships no data. The catalogue (``dataset_catalog.json``)
+records where each dataset comes from, its licence and how to cite it.
+Nothing is downloaded until the user confirms, and the licence and
+citation are saved next to every file.
 """
 
 from __future__ import annotations
@@ -55,11 +55,10 @@ def download_sample(
     confirmed: bool = False,
     opener: Any = urllib.request.urlopen,
 ) -> Path:
-    """
-    Download the one sample file of a dataset.
+    """Download the one sample file of a dataset.
 
     ``confirmed`` must be True, which means that the user has seen the size
-    and the licence. The file gets a companion ``.source.json``.
+    and the licence.
     """
     if not confirmed:
         raise PermissionError(

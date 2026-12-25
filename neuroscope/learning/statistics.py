@@ -1,9 +1,9 @@
 """
 Statistics of the lab. One culture is one observation.
 
-Trials, spikes and electrodes of one culture are not independent, so counting
-them as observations would make almost any difference look certain. Every
-function here takes one number for each culture.
+Trials, spikes and electrodes of one culture are not independent, so
+counting them as observations would make almost any difference look
+certain.
 """
 
 from __future__ import annotations
@@ -51,11 +51,9 @@ def _small(n: int) -> float:
 
 
 def sign_flip(differences: np.ndarray, seed: int = 0) -> float:
-    """
-    Two-sided permutation test that the mean difference is zero.
+    """Two-sided permutation test that the mean difference is zero.
 
     If nothing differs, each difference could as well have the other sign.
-    All combinations are tried for up to 13 cultures, else 9,999 random ones.
     """
     x = np.asarray(differences, float)
     if len(x) < 2:
@@ -90,13 +88,10 @@ def compare(
     name: str, first: pd.Series, second: pd.Series | None = None,
     paired: bool = True,
 ) -> dict[str, object]:
-    """
-    ``first`` against ``second``, or against zero.
+    """``first`` against ``second``, or against zero.
 
     Paired values belong together by their index, such as a culture before
-    and after, or a treated culture and its simulated twin. The effect size is
-    the mean difference divided by its SD (paired) or by the pooled SD
-    (Hedges g), corrected for few cultures.
+    and after, or a treated culture and its simulated twin.
     """
     a = first.dropna()
     if second is None or paired:
@@ -147,11 +142,9 @@ def holm(p_values: Iterable[float]) -> np.ndarray:
 
 
 def test_table(rows: list[dict[str, object]]) -> pd.DataFrame:
-    """
-    Comparisons with their corrected p-values.
+    """Comparisons with their corrected p-values.
 
-    The first one is the main comparison. It was chosen before the data, so
-    it stands alone. The others are corrected for their number.
+    The first one is the main comparison.
     """
     table = pd.DataFrame(rows)
     table["p_corrected"] = [
@@ -160,7 +153,7 @@ def test_table(rows: list[dict[str, object]]) -> pd.DataFrame:
     return table[COLUMNS]
 
 
-test_table.__test__ = False    # not a test of pytest
+test_table.__test__ = False    # not a pytest test
 
 
 def ratio_interval(

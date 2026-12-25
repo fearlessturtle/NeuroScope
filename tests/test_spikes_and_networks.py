@@ -76,7 +76,6 @@ def test_network_bursts_match_the_truth():
     recording = synthetic_mea(30, 32, include_signals=False)
     truth = recording.source_metadata["ground_truth"]["network_bursts"]
     loose = net.detect_network_bursts(recording.spikes)
-    # Chance groups can appear, but only with hardly more than 10 spikes.
     assert (loose["spike_count"] > 15).sum() == len(truth)
     assert len(loose) <= len(truth) + 2
     bursts = net.detect_network_bursts(recording.spikes, min_spikes=15)
@@ -89,7 +88,7 @@ def test_network_bursts_match_the_truth():
 
     part = burst_participation(recording.spikes, bursts, list(range(32)))
     assert part["bursts_led"].sum() >= len(bursts)
-    # Each half of the channels takes part in its own half of the bursts.
+    # two groups of channels
     assert part["joined_percent"].between(40, 100).all()
 
 

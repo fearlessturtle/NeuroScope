@@ -15,7 +15,7 @@ from neuroscope.core.signal_processing import (
 
 GOOD, CHECK, POOR = "Good", "Check", "Poor"
 
-# Starting points for a first look, not validated limits.
+# rough defaults, not validated limits
 DEFAULT_LIMITS = {
     "artifact_percent_check": 1.0,
     "artifact_percent_poor": 10.0,
@@ -25,12 +25,9 @@ DEFAULT_LIMITS = {
 
 
 def noise_level(signals: np.ndarray) -> np.ndarray:
-    """
-    Sample-to-sample noise SD of each channel.
+    """Sample-to-sample noise SD of each channel.
 
-    Uses the MAD of first differences divided by sqrt(2). Slow activity
-    cancels out, so this measures fast noise. It is too low if the signal
-    was low-pass filtered.
+    Uses the MAD of first differences divided by sqrt(2).
     """
     steps = np.diff(as_matrix(signals), axis=0)
     return robust_scale(steps)[1] / np.sqrt(2)
@@ -63,13 +60,10 @@ def quality_table(
     spikes: pd.DataFrame | None = None,
     limits: dict[str, float] | None = None,
 ) -> pd.DataFrame:
-    """
-    Quality measures and a verdict for every channel.
+    """Quality measures and a verdict for every channel.
 
     ``signal_to_noise_db`` compares the RMS of the channel with its fast
-    noise. ``spike_snr`` is the median spike amplitude divided by the noise
-    SD of the spike band, and only exists where spikes were detected in this
-    signal. Both describe the recording, not the health of the cells.
+    noise.
     """
     data = as_matrix(signals)
     rate = check_sampling_rate(sampling_rate_hz)

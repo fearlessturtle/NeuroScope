@@ -1,8 +1,4 @@
-/*
- * Draws the scenes that neuroscope/visualization/scene_data.py describes.
- * It computes no results. Heights, colours, links and flashes all come from
- * the data. Everything is served by the app, so it works without internet.
- */
+// Draws the scenes of visualization/scene_data.py.
 (() => {
   "use strict";
   const VERSION = new URL(document.currentScript.src).search;
@@ -31,7 +27,7 @@
     const { data, height } = event.data.args;
     send("streamlit:setFrameHeight", { height });
     const text = JSON.stringify(data);
-    if (text === lastText) return;            // a rerun that changed nothing
+    if (text === lastText) return;            // nothing changed
     lastText = text;
     dress(data.look);
     if (data.mode === "world" || data.mode === "lesson") { open(data); return; }
@@ -47,8 +43,7 @@
     }
   });
 
-  // The 3D world and the lesson have their own files, which other pages do
-  // not load.
+  // loaded on demand
   function open(data) {
     const world = data.mode === "world", name = world ? "NeuroWorld" : "NeuroLesson", file = world ? "world" : "lesson";
     const answer = (value) => send("streamlit:setComponentValue", { value, dataType: "json" });
@@ -99,7 +94,7 @@
 
   window.NeuroKit = { textSprite, short };
 
-  // One mesh for many tubes, so that hundreds of links stay fast.
+  // one mesh, faster
   function joinTubes(curves, radius) {
     const position = [], index = [];
     for (const curve of curves) {
@@ -127,7 +122,7 @@
       this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
       Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, minDistance: 4,
         maxDistance: 34, autoRotateSpeed: 0.55, zoomToCursor: false });
-      // The wheel scrolls the page until the scene is in use.
+      // let the page scroll
       this.controls.enableZoom = false;
       this.scene.add(new THREE.AmbientLight(skin.light, 1.3));
       const sun = new THREE.DirectionalLight(skin.sun, 2.2);
@@ -151,13 +146,13 @@
       this.watcher.observe(this.stage);
       this.loop = this.loop.bind(this);
       this.request = requestAnimationFrame(this.loop);
-      // Labels are drawn again once their font has arrived.
+      // redraw when the font is ready
       document.fonts.load("500 30px 'JetBrains Mono'").then(() => {
         if (!this.gone) { this.labels(); this.wake(); }
       });
     }
 
-    // Places, scaled to a common size whatever the layout.
+    // common scale
     build(data) {
       const nodes = data.nodes, count = nodes.length;
       this.mode = data.mode;
@@ -221,7 +216,6 @@
       this.data = data;
     }
 
-    // The glass and contact pads of an electrode array.
     plate(wide, deep) {
       const body = new THREE.Mesh(new THREE.BoxGeometry(wide, 0.16, deep),
         new THREE.MeshStandardMaterial({ color: skin.body, metalness: 0.55, roughness: 0.42 }));
@@ -247,7 +241,7 @@
       this.scene.add(pads);
     }
 
-    // Lines of latitude and longitude, open below, and a nose for direction.
+    // head grid and nose
     skull() {
       const points = [];
       const at = (tilt, turn) => new THREE.Vector3(
@@ -264,7 +258,7 @@
       shape.setAttribute("position", new THREE.BufferAttribute(new Float32Array(points), 3));
       this.scene.add(new THREE.LineSegments(shape,
         new THREE.LineBasicMaterial({ color: skin.grid, transparent: true, opacity: 0.75 })));
-      // Hides the far side, so that the electrodes in front stay readable.
+      // hide the far side
       this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(2.5, 40, 28), new THREE.MeshBasicMaterial({ color: skin.core })));
     }
 
@@ -282,7 +276,7 @@
       for (const n of this.data.nodes) this.names.add(textSprite(n.id, n.mark ? "#FFB88F" : skin.name, size));
     }
 
-    size(share) {     // radius of a cap
+    size(share) {     // cap radius
       return this.mode === "network" ? (0.1 + 0.2 * Math.sqrt(Math.max(0, share))) * Math.min(1, Math.sqrt(24 / this.base.length))
         : (this.mode === "head" ? 0.1 : 0.15 * this.gap);
     }
@@ -319,7 +313,7 @@
           new THREE.MeshBasicMaterial({ color: n.mark === "stimulated" ? AMBER : MARK }));
         ring.position.copy(this.base[i]);
         ring.userData.face = this.mode === "network";
-        if (this.mode === "head") {      // flat on the skin
+        if (this.mode === "head") {
           ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), this.up[i]);
           ring.position.addScaledVector(this.up[i], 0.03);
         }
@@ -383,7 +377,7 @@
     advance(step) {
       if (!this.span) return;
       if (this.playing) {
-        this.time += this.replay ? step * this.speed : step * 10;       // ten frames a second
+        this.time += this.replay ? step * this.speed : step * 10;       // 10 frames/s
         if (this.time >= this.span[1] + (this.replay ? 0 : 0.99)) this.seek(this.span[0]);
       }
       if (this.replay) {
@@ -455,7 +449,7 @@
     home() {
       this.controls.target.set(0, 0, 0);
       if (this.mode === "head") {
-        // From behind and above, because the back of the head matters here.
+        // view from behind
         this.camera.position.set(-4.1, 6.4, 10.8);
       } else if (this.mode === "array") {
         this.controls.target.set(0, 0.5, 0);
@@ -465,13 +459,13 @@
       if (this.mode !== "head") this.frame();
     }
 
-    // Moves back until everything fits between the title and the buttons.
+    // fit to view
     frame() {
       const points = [];
       const reach = 0.8 + this.gap * 0.4;
       this.base.forEach((base, i) => {
         if (this.mode === "network") {
-          const r = Math.hypot(base.x, base.z) + 0.3;      // also while it rotates
+          const r = Math.hypot(base.x, base.z) + 0.3;
           const side = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion);
           for (const x of [-r, r]) for (const y of [-0.3, 0.3])
             points.push(side.clone().multiplyScalar(x).setY(base.y + y));
@@ -505,7 +499,7 @@
         this.renderer.setPixelRatio(ratio); this.renderer.setSize(wide, high, false);
         this.camera.aspect = wide / high;
         if (this.data.hero) {
-          // Leaves room for the words: beside them, or below on a phone.
+          // room for the text
           if (wide > 620) this.camera.setViewOffset(wide, high, -wide * 0.2, 0, wide, high);
           else this.camera.setViewOffset(wide, high, 0, -high * 0.2, wide, high);
         }
@@ -525,7 +519,7 @@
       const step = Math.min(0.1, gone);
       this.last = now;
       this.clock = now / 1000;
-      // On a slow computer, draw fewer pixels.
+      // fewer pixels on slow computers
       this.slow = gone > 0.045 ? this.slow + 1 : Math.max(0, this.slow - 1);
       if (this.slow > 45 && !this.simple) { this.simple = true; this.wide = 0; }
 

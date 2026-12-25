@@ -1,18 +1,7 @@
 """
-Quantum physics of the two quantum games: textbook formulas and nothing else.
+Physics of the two quantum games: double slit and qubit.
 
-**Double slit.** Electrons fly through two slits, one at a time. Each lands in
-one spot. Many together form stripes, but only if nothing in the world records
-which slit each one took. The slits have the size of a real experiment (Bach
-et al. 2013: 50 nm wide, 280 nm apart, electrons of 600 eV).
-
-**Qubit.** A quantum system with two answers, up and down. Its state is an
-angle. A measurement gives one of the two answers by chance, and afterwards the
-state is that answer.
-
-The chances come from the Born rule and the electrons and answers from random
-numbers. The networks that play the games are ordinary, and so are neurons:
-nothing here says that cells use quantum physics.
+Slit sizes from Bach et al. 2013. Chances follow the Born rule.
 """
 
 from __future__ import annotations
@@ -23,24 +12,22 @@ import numpy as np
 
 SLIT_NM, APART_NM = 50.0, 280.0
 ELECTRON_EV = 600.0
-ZONES = 8              # parts of the screen, each a quarter of a stripe wide
-SCREEN = 1.0           # the screen shows this many stripes to either side
+ZONES = 8              # a quarter stripe each
+SCREEN = 1.0           # stripes to either side
 
 
 def wavelength_nm(energy_ev: float = ELECTRON_EV) -> float:
     """De Broglie wavelength of an electron, without relativity."""
-    # h / sqrt(2 m e) in nm times the square root of eV.
+    # h / sqrt(2 m e), in nm * sqrt(eV)
     return 1.226426 / np.sqrt(energy_ev)
 
 
 def pattern(x: np.ndarray, watched: float = 0.0) -> np.ndarray:
-    """
-    Chance of landing at ``x``, relative to the brightest place.
+    """Chance of landing at ``x``, relative to the brightest place.
 
-    ``x`` counts in stripes from the middle. ``watched`` is how well the path
-    is known, from 0 (not at all) to 1 (for sure). The stripes keep the
-    contrast ``sqrt(1 - watched**2)``, the most that quantum physics allows
-    (Englert 1996).
+    ``x`` counts in stripes from the middle. The stripes keep the contrast
+    ``sqrt(1 - watched**2)``, the most that quantum physics allows (Englert
+    1996).
     """
     if not 0 <= watched <= 1:
         raise ValueError("Knowledge of the path goes from 0 to 1.")
@@ -74,11 +61,9 @@ def zones(x: np.ndarray) -> np.ndarray:
 
 @cache
 def best_score(electrons: int, tries: int = 100_000) -> float:
-    """
-    Percent of right answers that nobody can beat on average.
+    """Percent of right answers that nobody can beat on average.
 
-    A few electrons can look like stripes by chance. The best player knows the
-    two patterns and always names the more likely one. Found by playing.
+    A few electrons can look like stripes by chance.
     """
     random = np.random.default_rng(0)
     edge = np.linspace(-SCREEN, SCREEN, ZONES + 1)

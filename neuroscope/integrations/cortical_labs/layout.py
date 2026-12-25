@@ -6,14 +6,13 @@ import pandas as pd
 
 CHANNEL_COUNT = 64
 
-# Stated for read() in the CL API documentation. Recordings carry their own
-# value in the uV_per_sample_unit attribute, which is used when present.
+# default; recordings carry uV_per_sample_unit
 UV_PER_SAMPLE_UNIT = 0.195
 
 GROUND_CHANNELS = (0, 7, 56, 63)
 REFERENCE_CHANNELS = (4,)
 
-# Limits of cl.StimDesign and of Neurons.stim() in cl-sdk 1.0.1.
+# limits in cl-sdk 1.0.1
 NOT_STIMULABLE = GROUND_CHANNELS + REFERENCE_CHANNELS
 MAX_CURRENT_UA = 9.0
 MAX_PHASE_CHARGE_NC = 3.0

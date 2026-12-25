@@ -1,7 +1,7 @@
 """
 The lesson that the app shows before you start one: the default of ``Lesson``.
 
-Repeat it with ``python -m neuroscope lesson``. A test compares the two.
+Repeat it with ``python -m neuroscope lesson``.
 """
 
 from __future__ import annotations

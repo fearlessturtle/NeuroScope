@@ -17,8 +17,7 @@ dist/
 /sessions/
 /reports/
 
-# Cortical Labs documentation. It has no licence that allows copying it.
-# See https://github.com/Cortical-Labs/cl-api-doc
+# Not licensed for copying
 neuroscope/cl-api-doc/
 
 # Systems and editors

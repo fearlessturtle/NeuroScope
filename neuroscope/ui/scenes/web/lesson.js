@@ -1,8 +1,4 @@
-/*
- * A simulated network plays a game: the array on the left, the game on the
- * right. Pulses, spikes, moves, outcomes and the strength of each connection
- * come from neuroscope/core/teaching.py. Nothing is computed here.
- */
+// Game of a lesson. Data from core/teaching.py.
 (() => {
   "use strict";
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
@@ -95,13 +91,13 @@
         dots.forEach((m, n) => { m.visible = n < here; m.position.y = Y(a[n + 1]); });
         const top = Math.max(6, ...counts[0], ...counts[1]);
         bars.forEach((set, w) => set.forEach((m, n) => { const v = counts[w][n] / top * WIDE; m.visible = v > 0; m.scale.x = v || 1; m.position.x = m.userData.x + v / 2; }));
-        // The waves are a drawing. Watched, each electron comes from one slit only.
+        // waves are a drawing
         waves.forEach(({ m, n }) => { const far = (s * 3 + n / 4) % 1; m.scale.setScalar(0.1 + far * 1.9); m.material.opacity = (watched ? 0.12 : 0.6) * (1 - far); });
         eye.material.color.set(watched ? AMBER : "#2A3546"); pupil.material.color.set(watched ? AMBER : "#2A3546"); seen.visible = !!watched; unseen.visible = !watched;
       };
     }
 
-    // One qubit as an arrow. Turning is sure, measuring is a throw of dice.
+    // qubit as an arrow
     qubit(g, add) {
       const R = 1.75, X = -0.9, chance = this.data.up_chance, at = (k) => Math.PI / 2 - k * Math.PI / 4;
       const ring = add(new T.TorusGeometry(R, 0.025, 8, 80), GRAY, X, 0); ring.material.color.set("#3C516E");
@@ -157,7 +153,7 @@
       for (let k = 0; k < 64; k++) {
         this.flash[k] *= fade; let f = this.flash[k];
         c.set(["#232D3B", "#8496AE", "#1F5FB8"][this.role[k]]).lerp(white, f * 0.85);
-        // Feedback: all electrodes together after a good move, a random mess after a bad one.
+        // feedback
         if (this.jolt > 0.04) { const on = this.kind > 0 ? 0.5 + 0.5 * Math.cos(this.jolt * 22) : Math.random() < 0.35 ? 1 : 0; c.lerp(this.kind > 0 ? white : amber, on * this.jolt * 0.9); f += on * this.jolt * 0.6; }
         o.position.copy(this.spots[k]); o.scale.set(1, 1 + 3.2 * f, 1); o.updateMatrix(); this.caps.setMatrixAt(k, o.matrix); this.caps.setColorAt(k, c);
       }

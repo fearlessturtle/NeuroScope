@@ -42,13 +42,9 @@ def principal_components(
     count: int = 3,
     standardize: bool = True,
 ) -> Components:
-    """
-    Principal component analysis of activity (time points x channels).
+    """Principal component analysis of activity (time points x channels).
 
-    Finds the few patterns across channels that vary most over time. It
-    assumes linear patterns and is sensitive to outliers. ``standardize``
-    stops the most active channels from dominating. The sign of a component
-    is arbitrary; here its largest loading is positive.
+    Finds the few patterns across channels that vary most over time.
     """
     data = as_matrix(activity)
     if data.shape[0] < 3 or data.shape[1] < 2:
@@ -104,13 +100,10 @@ MAX_CLUSTER_POINTS = 3_000
 def cluster_activity(
     scores: np.ndarray, clusters: int | None = None, seed: int = 0
 ) -> tuple[np.ndarray, pd.DataFrame]:
-    """
-    Group similar time points with k-means.
+    """Group similar time points with k-means.
 
     With ``clusters=None``, 2 to 8 are tried and the highest silhouette is
-    used. K-means always returns groups, also in data that has none, so a
-    silhouette below about 0.25 means there is no clear structure. It favours
-    round groups of similar size. Returns labels and the scores tried.
+    used.
     """
     points = as_matrix(scores)
     if clusters is not None and not 2 <= clusters < len(points):
@@ -159,14 +152,9 @@ def unusual_periods(
     times_s: np.ndarray,
     threshold: float = 5.0,
 ) -> pd.DataFrame:
-    """
-    Time points where activity across channels is far from typical.
+    """Time points where activity across channels is far from typical.
 
-    Each channel is scaled by its median and MAD. The score is the root mean
-    square over channels, itself compared with its own median and MAD, so
-    ``threshold`` counts robust standard deviations. A flagged period is
-    unusual for this recording. It may be a burst, an artifact or a change in
-    state, and the method cannot tell which.
+    Each channel is scaled by its median and MAD.
     """
     data = as_matrix(activity)
     if len(data) < 10:
@@ -175,7 +163,7 @@ def unusual_periods(
         raise ValueError("The threshold must be positive.")
     centre = np.median(data, axis=0)
     spread = MAD_TO_SD * np.median(np.abs(data - centre), axis=0)
-    # Mostly silent channels have a MAD of 0. Their SD is used instead.
+    # MAD is 0 on silent channels: use the SD
     spread = np.where(spread > 0, spread, data.std(axis=0))
     used = spread > 0
     columns = ["time_s", "score", "strongest_channel"]

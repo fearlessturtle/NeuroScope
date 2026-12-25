@@ -1,8 +1,7 @@
 """
 The double-slit task as a small program for the CL API of Cortical Labs.
 
-NeuroScope only hands the program out. It uses documented calls, and it stops
-when it finds a physical CL1, like the program of the Experiment Builder.
+NeuroScope only hands the program out.
 """
 
 from __future__ import annotations

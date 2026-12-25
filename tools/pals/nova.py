@@ -470,7 +470,7 @@ def gear_parts():
 
 
 PARTS = {
-    # name: (makes it, triangles in the light model)
+    # name: (builder, triangles)
     "head": (head_part, 5200),
     "hair": (hair_parts, 15500),
     "tail": (tail_parts, 4200),

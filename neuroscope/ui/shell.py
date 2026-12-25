@@ -11,7 +11,7 @@ from neuroscope import __version__
 from neuroscope.ui import look, pixel, state
 from neuroscope.ui.components import ORIGIN_LOOK, section
 
-# Name: (module, icon, needs a recording)
+# name: (module, icon, needs a recording)
 PAGES = {
     "Overview": {
         "The 3D World": ("world", "travel_explore", False),

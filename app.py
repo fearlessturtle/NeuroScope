@@ -21,7 +21,6 @@ def launch() -> int:
     command = [sys.executable, "-m", "streamlit", "run",
                str(folder / "app.py"), *sys.argv[1:]]
     try:
-        # The folder holds .streamlit/config.toml.
         return subprocess.run(command, cwd=folder).returncode
     except KeyboardInterrupt:
         return 0

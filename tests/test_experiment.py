@@ -141,12 +141,12 @@ def test_the_model_answers_a_pulse_near_the_electrode():
     answers = model.advance(2 * RATE)
     assert answers, "the model did not answer at all"
     first = min(frame for frame, _ in answers)
-    assert first >= RATE + int(0.003 * RATE)        # never instant
+    assert first >= RATE + int(0.003 * RATE)
     place = np.array([(c % 8, c // 8) for c in range(64)])
     far = [
         np.hypot(*(place[channel] - place[27])) for _, channel in answers
     ]
-    assert np.median(far) < 2.5                    # close to the electrode
+    assert np.median(far) < 2.5
 
 
 def test_a_pulse_changes_nothing_in_a_network_that_ignores_pulses():

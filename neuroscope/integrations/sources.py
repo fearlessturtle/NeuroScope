@@ -47,11 +47,9 @@ def open_file(
     max_signal_s: float = 60.0,
     stream_index: int = 0,
 ) -> Recording:
-    """
-    Open a recording from any supported file or Open Ephys folder.
+    """Open a recording from any supported file or Open Ephys folder.
 
-    The file name decides which reader is used. Options that a format does
-    not need are ignored, because the file states them itself.
+    The file name decides which reader is used.
     """
     if isinstance(source, (str, os.PathLike)):
         source = Path(source).expanduser()

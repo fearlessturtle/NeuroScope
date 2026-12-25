@@ -142,7 +142,6 @@ def pixel(part, p):
         return bones
     if part == "soft":
         on_head = (y > 0.88) * 1.0
-    # The tail bones share each point with their neighbours.
     line = np.array(TAIL + [(0, 1.56, -0.86)])
     far = np.linalg.norm(p[:, None] - (line[:-1] + line[1:])[None] / 2,
                          axis=-1)
@@ -153,7 +152,6 @@ def pixel(part, p):
     for n in range(6):
         w[f"tail{n + 1}"] = on_tail * share[:, n]
     ear = smooth(1.66, 1.80, y + 0.25 * (q - 0.40)) * (q > 0.16)
-    # The crown between the ears belongs to the head.
     ear = ear * smooth(0.14, 0.24, q)
     w["head"] = on_head * (1 - ear) * (1 - on_tail)
     legs = smooth(0.64, 0.32, y) * (1 - on_head) * (1 - on_tail)

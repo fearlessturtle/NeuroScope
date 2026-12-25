@@ -1,4 +1,4 @@
-// Everything in three.js, and the add-ons that the scenes use.
+// three.js and add-ons
 export * from "three";
 export { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 export { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";

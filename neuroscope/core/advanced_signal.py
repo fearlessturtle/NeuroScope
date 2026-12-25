@@ -1,8 +1,8 @@
 """
 Signal analysis for one channel at a time, from NeuroScope 4.0.
 
-New code should prefer ``signal_processing``, ``frequency`` and ``quality``,
-which handle all channels at once.
+New code should prefer ``signal_processing``, ``frequency`` and
+``quality``, which handle all channels at once.
 """
 
 import numpy as np
@@ -118,11 +118,9 @@ def preprocess_signal(
 
 
 def detect_artifacts(signal, threshold_mad=6.0, sampling_rate_hz=None):
-    """
-    Mark samples far from the median.
+    """Mark samples far from the median.
 
-    Without a sampling rate, spikes are marked too. With one, events as
-    narrow as a spike are left alone (see signal_processing).
+    Without a sampling rate, spikes are marked too.
     """
 
     signal = validate_signal(signal)
@@ -195,7 +193,7 @@ def spectral_analysis(
 
     power_sum = float(np.sum(power))
 
-    # Power is the area under the density, so it does not depend on the step.
+    # area under the density
     total_power = float(np.trapezoid(power, frequencies))
 
     if len(power) > 1:

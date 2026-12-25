@@ -94,7 +94,7 @@ def open_session(data: bytes) -> Session:
     if data[:2] == b"PK":
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
-                # A small zip can unpack to a very large file.
+                # zip bomb guard
                 if archive.getinfo("session.json").file_size > MAX_FILE_BYTES:
                     raise ValueError("The file is too large for a session.")
                 data = archive.read("session.json")

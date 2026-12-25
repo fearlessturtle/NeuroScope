@@ -1,10 +1,7 @@
 """
 What the three.js scenes show, as plain data.
 
-The scenes are drawn in the browser by ``neuroscope/ui/scenes``. They hold the
-same values as the Plotly views in ``neural_3d``, and nothing that was not
-measured or calculated: heights and colours are results, lines are links
-above the threshold, and flashes are single spikes at their recorded times.
+The scenes are drawn in the browser by ``neuroscope/ui/scenes``.
 """
 
 from __future__ import annotations

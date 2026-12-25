@@ -1,9 +1,8 @@
 """
 The look of the app. Only colours, type and spacing: no page depends on it.
 
-``LAB`` is blue on black, ``LIVING`` green, ``MODERN`` blue and ``CLASSIC`` plain.
-Settings, Appearance switches between them, and NEUROSCOPE_LOOK sets the
-first one.
+``LAB`` is blue on black, ``LIVING`` green, ``MODERN`` blue and
+``CLASSIC`` plain.
 """
 
 from __future__ import annotations
@@ -214,7 +213,7 @@ LAB = _swap(MODERN, STEEL) + """
 """
 
 
-# Replaces the theme in .streamlit/config.toml, which belongs to ``lab``.
+# overrides .streamlit/config.toml
 
 def _theme(page: str, side: str, line: str, accent: str, turn: int) -> str:
     return f"""

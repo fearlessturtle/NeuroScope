@@ -1,14 +1,8 @@
 """
 Builds the light, rigged models of Nova and Pixel from the fine parts.
 
-Run with Blender's own Python, after ``make.py``:
-
-    blender --background --python build.py -- nova.npz out_folder nova
-
-The fine parts have several hundred thousand triangles. Here each part is
-made light, unwrapped, and gets the colours, the folds and the soft shadows
-of the fine one as pictures. Then it gets a skeleton. All bones point
-straight up, so that the app can turn them around the ordinary axes.
+blender --background --python build.py -- nova.npz out_folder nova The
+fine parts have several hundred thousand triangles.
 """
 
 from __future__ import annotations
@@ -165,8 +159,7 @@ def bake(kind, look=None, samples=1, **more):
     for n, (high, low) in enumerate(zip(fine, light)):
         if look:
             high.data.materials[0] = see[look]
-        # Only its own fine part may colour a light part, but all of them
-        # throw soft shadows on it.
+        # colour from its own part, shadow from all
         for other in fine:
             other.hide_render = other is not high and kind != "AO"
         for other in light:

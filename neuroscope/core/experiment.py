@@ -2,8 +2,8 @@
 Closed-loop experiments: when these channels fire, stimulate those.
 
 This module holds the plan, the rule that decides when to stimulate, the
-control condition, and the comparison of both. It knows no hardware. Runs
-happen in ``integrations.cortical_labs``, on simulators only.
+control condition, and the comparison of both. Runs happen in
+``integrations.cortical_labs``, on simulators only.
 """
 
 from __future__ import annotations
@@ -30,9 +30,9 @@ FOLLOW_MS = 50.0
 class ModelSettings:
     """How the simulated network behaves. Invented values, not measured."""
 
-    rate_hz: float = 1.0        # spontaneous spikes per second and channel
-    response: float = 0.8       # how readily it answers a pulse, 0 to 1
-    spread: float = 1.0         # reach of a pulse, in electrode distances
+    rate_hz: float = 1.0        # spontaneous spikes/s
+    response: float = 0.8       # response strength, 0 to 1
+    spread: float = 1.0         # pulse reach, in electrode distances
 
 
 @dataclass(frozen=True)
@@ -237,7 +237,7 @@ def control_times(plan: ExperimentPlan, pulses: int) -> np.ndarray:
     gap = plan.min_gap_ms / 1000 + 1 / plan.ticks_per_second
     room = max(0.0, last - first - 1 / plan.ticks_per_second
                - (pulses - 1) * gap)
-    # Drawing in the free time and then adding the gaps keeps every distance.
+    # keeps the minimum distance
     random = np.random.default_rng([plan.seed, 99])
     return (first + np.sort(random.uniform(0, room, pulses))
             + gap * np.arange(pulses))

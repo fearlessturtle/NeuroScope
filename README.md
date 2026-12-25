@@ -16,7 +16,7 @@ Pixel is on every other page too. Click the cat, or rest the pointer on a chart,
 
 ![Dashboard with a synthetic 64-channel recording](docs/images/dashboard.png)
 
-> NeuroScope is research software. It is not a medical device and must not be used for diagnosis or treatment. It is an independent project, not a product of Cortical Labs, Open Ephys or Mentalab.
+> NeuroScope is research software. It is not a medical device and must not be used for diagnosis or treatment. It is a personal portfolio project, not a product of Cortical Labs, Open Ephys or Mentalab.
 
 ## Quick start
 

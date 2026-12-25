@@ -50,11 +50,9 @@ def peristimulus_histogram(
     after_s: float = 0.5,
     bin_ms: float = 10.0,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """
-    Mean firing rate around events, and every spike with its event number.
+    """Mean firing rate around events, and every spike with its event number.
 
-    The rate sums all channels in ``spikes``. ``event_times_s`` should come
-    from :func:`usable_events`, so that every event has a full window.
+    The rate sums all channels in ``spikes``.
     """
     if before_s < 0 or after_s <= 0 or bin_ms <= 0:
         raise ValueError("The window and bin width must be positive.")
@@ -66,7 +64,7 @@ def peristimulus_histogram(
         data["timestamp_s"].to_numpy(), events, before_s, after_s
     )
     width = bin_ms / 1000
-    # Bins meet at 0, so no bin mixes time before and after the event.
+    # bins meet at 0
     edges = np.arange(
         -int(np.ceil(before_s / width - 1e-9)),
         int(np.ceil(after_s / width - 1e-9)) + 1,
@@ -88,13 +86,11 @@ def stimulus_response(
     after_s: float = 0.2,
     blank_ms: float = 5.0,
 ) -> pd.DataFrame:
-    """
-    Compare each channel's rate before and after the events.
+    """Compare each channel's rate before and after the events.
 
     Spikes in the first ``blank_ms`` after an event are left out, because a
     stimulation pulse causes an electrical artifact that can look like a
-    spike. ``z_score`` is the mean change per event divided by its standard
-    error. Many channels are compared, so some reach 2 by chance.
+    spike.
     """
     events = np.asarray(event_times_s, dtype=float)
     blank_s = blank_ms / 1000

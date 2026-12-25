@@ -1,15 +1,10 @@
-/*
- * The two companions: Nova, who you fly in the 3D world, and Pixel, the cat.
- * Both are original models. tools/pals/ builds them with Blender. This file
- * loads them, paints their eyes and mouths, grows the fur and moves the bones.
- * tools/draw_pals.html makes the pictures for the other pages from them.
- */
+// Loads and animates Nova and Pixel. Models from tools/pals/.
 (() => {
   "use strict";
   const T = THREE, PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const HERE = document.currentScript.src, BLUE = "#3F93FF", FUR_LAYERS = 9, FUR_LONG = 0.05;
 
-  // Painted in the model's own units, so that they sit exactly in the eye sockets.
+  // model units
   const sheet = (left, right, low, high, scale, paint) => {
     const c = document.createElement("canvas"); c.width = (right - left) * scale; c.height = (high - low) * scale;
     const pen = c.getContext("2d"); pen.setTransform(scale, 0, 0, -scale, -left * scale, high * scale); pen.lineCap = pen.lineJoin = "round"; paint(pen);
@@ -52,7 +47,7 @@
           for (const [a, b] of [[0.098, 0.028], [0.078, 0.036]]) { pen.beginPath(); pen.moveTo(x + s * a, at + up * 0.02); pen.lineTo(x + s * (a + 0.032), at + up * 0.02 - b * (up > 0 ? 0.4 : 1)); stroke(pen, ink, 0.012); }
           continue;
         }
-        const lid = kind === "half" ? -0.005 : h;                // how far the upper lid is open
+        const lid = kind === "half" ? -0.005 : h;                // upper lid
         const shape = () => { pen.beginPath(); pen.moveTo(x - w, y - 0.01); pen.bezierCurveTo(x - w * 0.95, y + lid * 1.32, x + w * 0.95, y + lid * 1.32, x + w, y - 0.01); pen.bezierCurveTo(x + w * 0.88, y - h * 1.22, x - w * 0.88, y - h * 1.22, x - w, y - 0.01); };
         pen.save(); shape(); pen.clip();
         pen.fillStyle = "#F9FBFF"; pen.fillRect(x - 0.2, y - 0.2, 0.4, 0.4);
@@ -110,10 +105,10 @@
     for (const s of [-1, 1]) for (const [a, b] of [[0.095, 1.040], [0.122, 1.058], [0.118, 1.022]]) { oval(pen, s * a, b, 0.0045, 0.0045); fill(pen, "#7C8DB0", 0.8); }
   };
 
-  // A cool rim of light, so that they stand out from the dark hall.
+  // rim light
   const rim = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nfloat rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);\ntotalEmissiveRadiance = totalEmissiveRadiance * 1.6 + diffuseColor.rgb * 0.08 + vec3(0.25, 0.55, 1.0) * rim * 0.22;"); };
 
-  // Soft fur: thin layers over the skin, each with the hairs that reach it.
+  // fur in layers
   function furry(skin, scale) {
     const layers = [];
     for (let n = 1; n <= FUR_LAYERS; n++) {
@@ -147,11 +142,11 @@
     });
   }
 
-  // When to blink, and how the mouth moves while speaking.
+  // blinking and talking
   const blink = (t, shift) => { const b = (t + shift) % 3.7; return b < 0.05 || (b > 0.13 && b < 0.18) ? "half" : b < 0.13 ? "shut" : "open"; };
   const speak = (t) => { const s = Math.sin(t * 17) + Math.sin(t * 11.3); return s > 0.55 ? "open" : s > -0.35 ? "small" : "smile"; };
 
-  // Hair, coat and tail lag behind the movement, like on a spring.
+  // spring for hair, coat and tail
   class Swing {
     constructor(group) { this.group = group; this.was = null; this.lean = V(); this.speed = V(); this.turn = new T.Quaternion(); this.at = V(); }
     step(t) {
@@ -167,7 +162,6 @@
   function wingsOfLight() {
     const blade = new T.Shape(); blade.moveTo(0, 0); blade.bezierCurveTo(0.22, 0.20, 0.72, 0.24, 1.1, 0.02); blade.bezierCurveTo(0.78, -0.10, 0.3, -0.13, 0, 0);
     const additive = { transparent: true, side: T.DoubleSide, depthWrite: false, fog: false, blending: T.AdditiveBlending };
-    // The light is strongest at the root and along the middle of each feather.
     const glass = new T.ShaderMaterial({ ...additive, uniforms: { power: { value: 1 } }, vertexShader: "varying vec2 at; void main() { at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: "varying vec2 at; uniform float power; void main() { float x = at.x / 1.1, core = exp(-pow((at.y - 0.035 * sin(x * 3.1)) / 0.030, 2.0)); float lines = 0.75 + 0.25 * sin(at.x * 60.0 - at.y * 90.0); vec3 c = mix(vec3(0.12, 0.42, 1.0), vec3(0.75, 0.93, 1.0), core); gl_FragColor = vec4(c, power * (0.26 * lines + 0.42 * core) * smoothstep(0.02, 0.42, x) * (1.0 - 0.35 * x)); }" });
     const edge = new T.LineBasicMaterial({ color: "#D6EEFF", fog: false, transparent: true, opacity: 0.8 }), flat = new T.ShapeGeometry(blade, 16), line = new T.BufferGeometry().setFromPoints(blade.getPoints(16));
@@ -192,7 +186,7 @@
     const tips = [-1, 1].map((s, n) => ({ from: wings[n].children[1], at: V(1.08, 0.02, 0) }));
     return {
       group: root, tips, ready,
-      // t: seconds; haste: 0 hovering to 1 flying fast; beat: -1..1 of the wings.
+      // t: s, haste: 0..1, beat: -1..1
       pose({ t = 0, haste = 0, beat = 0, talk = false, look = 0, wave = 0, happy = false }) {
         if (!on) return;
         const { bones: b, show } = on, h = haste, calm = 1 - h, sway = Math.sin(t * 1.9), breath = Math.sin(t * 2.3), lean = swing.step(t);
@@ -224,9 +218,9 @@
     const ready = load("pixel", model, pixelFaces).then((loaded) => { on = loaded; });
     return {
       group: root, ready,
-      // Fewer layers of fur are faster. 1 shows all of them.
+      // fur layers, 1 = all
       soft(share) { if (on) on.fur.forEach((m, n) => { m.visible = share >= 1 || (n + 1) % Math.round(1 / Math.max(share, 0.12)) === 0; }); },
-      // sit: 0 standing or flying to 1 sitting.
+      // 0 standing, 1 sitting
       pose({ t = 0, haste = 0, talk = false, look = 0, happy = false, wave = 0, sit = 0 }) {
         if (!on) return;
         const { bones: b, show } = on, h = haste, calm = 1 - h, lean = swing.step(t), up = Math.max(sit, wave);

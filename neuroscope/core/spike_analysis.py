@@ -1,9 +1,7 @@
 """
 Spike detection and single-channel spike statistics.
 
-Spike tables have the columns ``timestamp_s`` and ``channel``. Rates divide by
-the length of the recording. Pass ``duration_s`` whenever it is known: without
-it, the time from the first to the last spike is used, which is too short.
+Spike tables have the columns ``timestamp_s`` and ``channel``.
 """
 
 import numpy as np
@@ -77,11 +75,9 @@ def calculate_isi(spikes):
 
 
 def firing_rate_by_channel(spikes, duration_s=None):
-    """
-    Calculate mean firing rate per channel.
+    """Calculate mean firing rate per channel.
 
-    If duration_s is supplied, it is used as the observation
-    duration. Otherwise, the total observed timestamp span is used.
+    If duration_s is supplied, it is used as the observation duration.
     """
 
     df = validate_spikes(spikes)
@@ -266,11 +262,10 @@ def waveform_features(waveforms):
 
 
 def firing_rate_statistics(spikes, duration_s=None):
-    """
-    Firing rate and interval statistics for each channel.
+    """Firing rate and interval statistics for each channel.
 
     ``cv_isi`` is the interval SD divided by its mean: about 0 for a clock,
-    1 for a Poisson process, above 1 for bursting. It needs 3 spikes.
+    1 for a Poisson process, above 1 for bursting.
     """
 
     rates = firing_rate_by_channel(spikes, duration_s)
@@ -301,11 +296,10 @@ def firing_rate_statistics(spikes, duration_s=None):
 def burst_statistics(
     spikes, isi_threshold_ms=100, min_spikes=3, bursts=None
 ):
-    """
-    Summarize the bursts of each channel.
+    """Summarize the bursts of each channel.
 
     The inter-burst interval runs from the end of one burst to the start of
-    the next. Pass ``bursts`` to summarize the result of another method.
+    the next.
     """
 
     if bursts is None:
@@ -342,13 +336,11 @@ def detect_bursts_max_interval(
     min_duration_ms=10.0,
     min_spikes=3,
 ):
-    """
-    Detect bursts of single channels with the MaxInterval method.
+    """Detect bursts of single channels with the MaxInterval method.
 
     A burst starts at an interval below ``start_isi_ms`` and goes on until
-    one exceeds ``end_isi_ms``. Bursts closer than ``min_gap_ms`` are joined,
-    then short ones are dropped. The defaults are those listed by Cotterill
-    et al. (2016) for cultured networks. Tune them for each preparation.
+    one exceeds ``end_isi_ms``. The defaults are those listed by Cotterill
+    et al. (2016) for cultured networks.
     """
 
     if not 0 < start_isi_ms <= end_isi_ms or min_spikes < 2:
@@ -395,12 +387,10 @@ def detect_bursts_max_interval(
 
 
 def local_variation(spikes, refractory_ms=5.0, min_intervals=50):
-    """
-    LvR of each channel (Shinomoto et al., 2009): irregularity of firing
+    """LvR of each channel (Shinomoto et al., 2009): irregularity of firing
     that slow changes in rate barely affect.
 
     About 0 for regular, 1 for Poisson and above 1 for bursty firing.
-    Channels with fewer than ``min_intervals`` intervals give NaN.
     """
 
     rows = []
@@ -425,12 +415,9 @@ def local_variation(spikes, refractory_ms=5.0, min_intervals=50):
 
 
 def spike_frequency_adaptation(spikes):
-    """
-    Compare the first and last third of each channel's intervals.
+    """Compare the first and last third of each channel's intervals.
 
-    A positive index means that firing slowed down. This is a trend over the
-    whole recording, not the response to a controlled stimulus that the term
-    describes in single-cell work.
+    A positive index means that firing slowed down.
     """
 
     rows = []
@@ -472,19 +459,11 @@ def detect_spikes(
     waveform_ms=(1.0, 2.0),
     max_waveforms=100_000,
 ):
-    """
-    Detect spikes in voltage by threshold crossing.
+    """Detect spikes in voltage by threshold crossing.
 
     The signal is band-passed, and the noise SD of each channel is estimated
     as median(|x|) / 0.6745, which spikes barely affect (Quiroga et al.,
-    2004). A spike is the largest point of each crossing of
-    ``threshold_sd`` times that value. After a spike, a channel ignores
-    smaller peaks for ``refractory_ms``.
-
-    ``ignore`` is an optional mask of samples, such as artifacts.
-
-    Returns the spike table (with the peak amplitude) and the filtered
-    waveforms. Spikes are per electrode. They are not sorted into neurons.
+    2004).
     """
 
     data = as_matrix(signals)

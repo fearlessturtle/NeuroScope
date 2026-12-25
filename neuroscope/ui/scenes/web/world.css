@@ -1,4 +1,4 @@
-/* No blur here: it is slow over a moving picture. */
+/* no blur: slow */
 body.world { --ink: 5 7 11; --back: 9 13 20; --lift: 28 42 64; --line: 116 140 176; --glow: 63 147 255; --main: #3F93FF; --pale: #BFDCFF; --text: #E6EDF7; --soft: #A9B6C8; }
 body.world.green { --ink: 2 13 12; --back: 2 21 19; --lift: 12 66 56; --line: 94 214 180; --glow: 31 224 168; --main: #1FE0A8; --pale: #7FFFE4; --text: #E4FFF7; --soft: #B4DCD0; }
 body.world { border: 0; border-radius: 0; background: rgb(var(--ink)); color: var(--text); font: 13.5px/1.6 "JetBrains Mono", ui-monospace, monospace; user-select: none; }

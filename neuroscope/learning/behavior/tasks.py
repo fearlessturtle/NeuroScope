@@ -1,10 +1,11 @@
 """
 Closed-loop tasks: activity moves something, and the outcome comes back.
 
-The games and the network that plays them are those of ``core.teaching``. This
-module adds more ways of giving feedback, several sessions with breaks, and a
-record of every trial. **The network is simulated, and that orderly feedback
-strengthens its recent connections is written into it.**
+The games and the network that plays them are those of
+``core.teaching``. This module adds more ways of giving feedback,
+several sessions with breaks, and a record of every trial. **The network
+is simulated, and that orderly feedback strengthens its recent
+connections is written into it.**
 """
 
 from __future__ import annotations
@@ -40,8 +41,8 @@ from neuroscope.learning.experiments.base import (
 from neuroscope.learning.statistics import compare, test_table
 
 GAMES = {g.name: g for g in (DoubleSlit, QubitLock, Maze, Shapes, Food)}
-PARTS = 5              # parts of a session in the results
-KEPT_ANSWERS = 150     # trials at each end of a session for the classifier
+PARTS = 5              # session parts
+KEPT_ANSWERS = 150     # trials per end, for the classifier
 
 FULL, PRAISE, SCOLD, RANDOM, NONE = (
     "contingent", "predictable only", "unpredictable only",
@@ -103,12 +104,11 @@ def play(
     progress: Callable[[float], None] = lambda share: None,
     conditions: tuple[str, ...] = tuple(CONDITIONS),
 ) -> tuple[dict[str, pd.DataFrame], dict[str, object]]:
-    """
-    All groups play all sessions. ``contingent`` must be the first of the
+    """All groups play all sessions. ``contingent`` must be the first of the
     conditions, because random feedback copies how much it gets.
 
-    Returns tables, and the first network of the contingent group in its first
-    and last moments, for the replay.
+    Returns tables, and the first network of the contingent group in its
+    first and last moments, for the replay.
     """
     kind = GAMES[s.game]
     steps = int(s.minutes * 60 / kind.step_s)
@@ -116,7 +116,7 @@ def play(
     tables: dict[str, list[pd.DataFrame]] = {
         n: [] for n in ("scores", "history", "repeats", "answers", "task")
     }
-    share = np.full(total, 0.5)     # successes of the contingent group so far
+    share = np.full(total, 0.5)     # successes, contingent group
     replay: dict[str, object] = {}
     for number, condition in enumerate(conditions):
         game = kind(cultures, np.random.default_rng([seed, 1]))
@@ -198,12 +198,9 @@ def _by_move(culture: Culture) -> np.ndarray:
 
 
 class _Repeats:
-    """
-    Is a move repeated more often after a good signal than after a bad one?
+    """Is a move repeated more often after a good signal than after a bad one?
 
-    Looks at the next time that the same sense is the strongest. Only random
-    feedback answers the question cleanly. With honest feedback, good signals
-    follow moves that the network prefers anyway.
+    Looks at the next time that the same sense is the strongest.
     """
 
     def __init__(self, count: int) -> None:
@@ -322,7 +319,7 @@ def conclude(tables: dict[str, pd.DataFrame], s: RewardSettings,
         "Same move again, after a good against after a bad signal, random "
         "feedback", per_culture(tables["repeats"], "difference", RANDOM)))
     tests = test_table(rows)
-    # The claim is only about feedback if the network beats both controls.
+    # must beat both controls
     verdict = verdict_of(tests, True)
     if verdict == CHANGED and tests.iloc[1]["low"] <= 0 < tests.iloc[1]["high"]:
         verdict = "unclear"

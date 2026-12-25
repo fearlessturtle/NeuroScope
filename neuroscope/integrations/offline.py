@@ -49,13 +49,7 @@ def open_table(
     units: str = "unknown",
     modality: str = OTHER,
 ) -> Recording:
-    """
-    Open a CSV or TSV file.
-
-    Three layouts are recognised: one spike per row (time, channel), one
-    sample per row (time, channel, voltage), and one time per row with a
-    column for every channel.
-    """
+    """Open a CSV or TSV file."""
     file = _named(source)
     separator = "\t" if file.name.lower().endswith(".tsv") else ","
     header = [
@@ -226,7 +220,7 @@ def _wide_table(
     values = values[good].sort_values(time_column)
     times = values[time_column].to_numpy(float) * factors[time_unit]
 
-    # Use the numbers in names like "ch12" only if every name has its own.
+    # only if every number is unique
     numbers = [re.search(r"\d+$", str(n)) for n in names]
     ids = [int(m.group()) for m in numbers if m]
     if len(ids) != len(names) or len(set(ids)) != len(ids):
@@ -246,13 +240,9 @@ def open_numpy(
     modality: str = OTHER,
     channels_first: bool | None = None,
 ) -> Recording:
-    """
-    Open a .npy signal array, or a .npz file exported by NeuroScope.
+    """Open a .npy signal array, or a .npz file exported by NeuroScope.
 
-    A plain array holds no sampling rate, so it must be given. The longer
-    side is taken as time unless ``channels_first`` says otherwise. Files
-    that contain Python objects are refused, because loading them could run
-    code.
+    A plain array holds no sampling rate, so it must be given.
     """
     file = _named(source)
     try:

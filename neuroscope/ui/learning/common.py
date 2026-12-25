@@ -221,7 +221,7 @@ def choose_session(experiment: str, among: list[Session] | None = None,
     keys = [s.key for s in found]
     names = {s.key: label(s) for s in found}
     place = f"lab_show_{experiment}"
-    # Kept apart from the widget, which forgets its value on other pages.
+    # widgets forget values on other pages
     if st.session_state.get(place) not in keys:
         st.session_state[place] = keys[0]
     picked = st.selectbox(
@@ -234,8 +234,7 @@ def choose_session(experiment: str, among: list[Session] | None = None,
 
 
 def label(session: Session) -> str:
-    # With seconds, because two sessions with the same text cannot be told
-    # apart in the list.
+    # seconds keep names unique
     time = f"{session.created_utc[:10]} {session.created_utc[11:19]} UTC"
     if session.origin != SYNTHETIC:
         time += f", {session.origin}"

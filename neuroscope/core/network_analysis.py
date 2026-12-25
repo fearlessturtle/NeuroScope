@@ -1,9 +1,7 @@
 """
 Population activity and synchrony from spike events.
 
-Functions that bin spikes accept ``start_s`` and ``duration_s``. Give them
-when they are known, so that silent time at either end of the recording is
-counted. Otherwise bins run from the first to the last spike.
+Functions that bin spikes accept ``start_s`` and ``duration_s``.
 """
 
 import numpy as np
@@ -53,7 +51,7 @@ def _bin_edges(df, bin_width_s, start_s, duration_s):
     else:
         start, end = first, last
 
-    # The small margin stops rounding from adding an empty last bin.
+    # margin avoids an empty last bin
     count = max(1, int(np.ceil((end - start) / bin_width_s - 1e-9)))
 
     if count > 5_000_000:
@@ -203,11 +201,9 @@ def network_synchronization_index(
 
 
 def network_summary(spikes, duration_s=None):
-    """
-    Summarize the recorded neural network.
+    """Summarize the recorded neural network.
 
-    duration_s is the length of the recording. When it is not known,
-    the time from the first to the last spike is used.
+    duration_s is the length of the recording.
     """
 
     df = _prepare_data(spikes)
@@ -244,14 +240,10 @@ NETWORK_BURST_COLUMNS = [
 
 
 def network_burst_window(spikes, min_spikes=10):
-    """
-    Find the window that separates bursts from background firing.
+    """Find the window that separates bursts from background firing.
 
-    Looks at the time taken by every run of ``min_spikes`` pooled spikes. In
-    a bursting network its histogram, on a log scale, has one peak for runs
-    inside bursts and one for runs outside. The lowest point between them is
-    the window (Bakkum et al., 2014). Returns it in milliseconds, or None if
-    there is no clear valley, which means that no bursts can be identified.
+    Looks at the time taken by every run of ``min_spikes`` pooled spikes.
+    The lowest point between them is the window (Bakkum et al., 2014).
     """
 
     times = np.sort(_prepare_data(spikes)["timestamp_s"].to_numpy())
@@ -293,21 +285,12 @@ def network_burst_window(spikes, min_spikes=10):
 def detect_network_bursts(
     spikes, window_ms=None, min_spikes=10, min_channels=5
 ):
-    """
-    Find short periods when many channels fire together.
+    """Find short periods when many channels fire together.
 
     Spikes of all channels are pooled. A burst is a stretch in which every
     spike belongs to a run of ``min_spikes`` spikes within ``window_ms``
     (the ISI_N idea of Bakkum et al., 2014) and at least ``min_channels``
-    channels take part. ``interval_before_s`` runs from the end of the
-    previous burst.
-
-    With ``window_ms=None`` the window comes from ``network_burst_window``,
-    and no bursts are reported when it finds none. A fixed window that is
-    too long for a busy recording merges bursts with the background.
-
-    The result depends on the parameters. Choose them for the culture and
-    the number of active channels, and keep them fixed when comparing.
+    channels take part.
     """
 
     if (window_ms is not None and window_ms <= 0) or min_spikes < 2 or min_channels < 1:
@@ -333,7 +316,7 @@ def detect_network_bursts(
     if len(dense) == 0:
         return empty
 
-    # Runs that share a spike belong to the same burst.
+    # merge runs that share a spike
     breaks = np.flatnonzero(np.diff(dense) >= min_spikes)
     firsts = dense[np.concatenate([[0], breaks + 1])]
     lasts = dense[np.concatenate([breaks, [len(dense) - 1]])]
@@ -402,11 +385,9 @@ def network_burst_summary(spikes, bursts, duration_s):
 def detect_rate_anomalies(
     spikes, bin_width_s=1.0, z_threshold=2.5, start_s=None, duration_s=None
 ):
-    """
-    Find time bins whose spike count is far from the recording's mean.
+    """Find time bins whose spike count is far from the recording's mean.
 
-    A z-score assumes roughly normal counts. With few spikes per bin, or a
-    bursting culture, unusual bins are expected and mean little.
+    A z-score assumes roughly normal counts.
     """
 
     if z_threshold <= 0:

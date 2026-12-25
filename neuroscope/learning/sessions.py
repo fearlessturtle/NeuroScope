@@ -22,17 +22,16 @@ MAX_FILE_BYTES = 60_000_000
 
 @dataclass(frozen=True)
 class Session:
-    """
-    One experiment with its settings and results.
+    """One experiment with its settings and results.
 
     ``settings``, ``culture``, ``cultures`` and ``seed`` are all it takes to
-    repeat a simulated session exactly. Spikes are therefore not stored.
+    repeat a simulated session exactly.
     """
 
     key: str
     experiment: str
     created_utc: str
-    origin: str                # as in core.recording
+    origin: str                # see core.recording
     source: str
     settings: dict[str, Any]
     culture: dict[str, Any]
@@ -101,7 +100,7 @@ def _pack(table: pd.DataFrame) -> dict[str, Any]:
 def _unpack(data: dict[str, Any]) -> pd.DataFrame:
     table = pd.DataFrame(data["data"], columns=data["columns"])
     for name in table.columns:
-        # A column that is empty in every row was a number that is missing.
+        # all empty: missing numbers
         if table[name].isna().all():
             table[name] = table[name].astype(float)
     return table
@@ -147,7 +146,7 @@ class History:
             return
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
-            # A crash while writing must not leave half a file.
+            # atomic write
             part = self.folder / f"{session.key}.part"
             part.write_text(session.to_json(), encoding="utf-8")
             part.replace(self.folder / f"{session.key}.json")

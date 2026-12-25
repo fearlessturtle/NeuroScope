@@ -1,8 +1,9 @@
 """
 What every method does, assumes and cannot show.
 
-The interface shows these texts beside the results, and docs/METHODS.md is
-generated from them (``python -m neuroscope methods docs/METHODS.md``).
+The interface shows these texts beside the results, and docs/METHODS.md
+is generated from them (``python -m neuroscope methods
+docs/METHODS.md``).
 """
 
 from __future__ import annotations

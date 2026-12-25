@@ -1,8 +1,8 @@
 """
 Try the Cortical Labs SDK for a few seconds.
 
-Run ``python -m neuroscope.integrations.cortical_labs.check_sdk``. It only
-reads. On a computer without a CL1 the SDK runs its simulator.
+Run ``python -m neuroscope.integrations.cortical_labs.check_sdk``. On a
+computer without a CL1 the SDK runs its simulator.
 """
 
 from __future__ import annotations

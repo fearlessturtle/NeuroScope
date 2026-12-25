@@ -11,9 +11,9 @@ from neuroscope.core.recording import Recording
 from neuroscope.learning.protocol import Protocol
 from neuroscope.learning.stimuli import USABLE
 
-BLANK_MS = 3.0        # the electrical artifact of a pulse
-WINDOW_MS = 60.0      # after the last pulse of a stimulus
-BEFORE_S = 1.0        # spontaneous activity ahead of a stimulus
+BLANK_MS = 3.0        # stimulation artifact
+WINDOW_MS = 60.0      # after the last pulse
+BEFORE_S = 1.0        # baseline before a stimulus
 
 
 @dataclass(frozen=True)
@@ -46,12 +46,10 @@ def extract(
     recording: Recording, protocol: Protocol, bins: int = 4,
     window_ms: float = WINDOW_MS, blank_ms: float = BLANK_MS,
 ) -> Responses:
-    """
-    Count spikes after every stimulus, up to ``window_ms`` after its last pulse.
+    """Count spikes after every stimulus, up to ``window_ms`` after its last pulse.
 
-    Spikes within ``blank_ms`` after any pulse are left out, because the pulse
-    itself looks like a spike. ``evoked`` is the number of spikes above what
-    the second before the stimulus predicts for the same time.
+    Spikes within ``blank_ms`` after any pulse are left out, because the
+    pulse itself looks like a spike.
     """
     channels = tuple(c for c in recording.channel_ids if c in set(USABLE))
     place = np.full(max(recording.channel_ids, default=0) + 1, -1)
@@ -75,13 +73,13 @@ def extract(
         since, who = times[a:b] - trial.time_s, where[a:b]
         part = np.minimum((since / length * bins).astype(int), bins - 1)
         np.add.at(counts[n], (who, part), 1)
-        # Time that really counts, without the blanked parts.
+        # time without blanks
         open_s = length - len(stimulus.pulses) * blank_ms / 1000
         early = max(0.0, trial.time_s - BEFORE_S)
         c = np.searchsorted(times, early)
         ahead = trial.time_s - early
         usual = (a - c) / ahead if ahead > 0 else 0.0
-        # The first spike of each electrode, then the middle of these.
+        # median of first spikes
         first = np.full(len(channels), np.inf)
         np.minimum.at(first, who, since)
         first = first[np.isfinite(first)]

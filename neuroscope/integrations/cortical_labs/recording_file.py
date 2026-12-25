@@ -41,7 +41,7 @@ SOURCE_NAME = "CL1 HDF5 recording"
 def _origin(version: Any) -> str:
     if version == "SDK":
         return SIMULATED
-    if version == "SYNTHETIC":     # written by NeuroScope's own test tool
+    if version == "SYNTHETIC":     # made by the test tool
         return SYNTHETIC
     return RECORDED if version else UNKNOWN
 
@@ -95,7 +95,7 @@ def _read(
     has_samples = isinstance(samples, h5py.Dataset) and samples.ndim == 2
     has_samples = has_samples and samples.size > 0
 
-    # Without spikes a file is still useful if it holds the raw signal.
+    # raw signal only is fine
     table = file.get("spikes")
     if has_samples and (table is None or len(table) == 0):
         spikes, waveforms = empty_spikes(), []

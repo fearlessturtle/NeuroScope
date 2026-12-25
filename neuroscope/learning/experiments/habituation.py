@@ -52,7 +52,7 @@ class HabituationSettings:
 
 
 def protocols(s: HabituationSettings, seed: int) -> dict[str, Protocol]:
-    # A is repeated. B is not, and shows whether everything got weaker.
+    # B is the control
     stimuli = {"A": together("A", SITE_A, s.current_ua),
                "B": together("B", SITE_B, s.current_ua)}
     found = {}

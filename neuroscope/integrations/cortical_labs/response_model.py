@@ -1,17 +1,9 @@
 """
 A small made-up network that answers stimulation.
 
-The simulator of cl-sdk makes random spikes that do not react to pulses, so
-a closed loop has nothing to change there. This model reacts. It runs inside
-that simulator, through the documented ``cl.sim`` data sources, or alone.
-
-It is not a model of real tissue, and nothing in it was fitted to data:
-
-- Every channel fires at random with a fixed mean rate.
-- A pulse makes electrodes nearby fire once, 3 ms later or more. The chance
-  falls with distance and rises with current.
-- A spike makes each direct neighbour fire with a chance of 4%.
-- Nothing is learned. When the pulses stop, the network is as before.
+The simulator of cl-sdk makes random spikes that do not react to pulses,
+so a closed loop has nothing to change there. It runs inside that
+simulator, through the documented ``cl.sim`` data sources, or alone.
 """
 
 from __future__ import annotations
@@ -31,7 +23,7 @@ RATE = 25_000
 REFRACTORY = int(0.003 * RATE)
 FIRST_ANSWER = int(0.003 * RATE)
 NEIGHBOUR_CHANCE = 0.04
-HALF_CURRENT_UA = 0.5    # current at which half of the full answer is reached
+HALF_CURRENT_UA = 0.5    # current for half the response
 
 
 class ResponseModel:
@@ -42,7 +34,7 @@ class ResponseModel:
         self.channels = [
             c for c in range(CHANNEL_COUNT) if c not in NOT_STIMULABLE
         ]
-        # Separate streams: pulses do not change the spontaneous spikes.
+        # separate random streams
         self._own = np.random.default_rng([seed, 0])
         self._answers = np.random.default_rng([seed, 1])
         place = np.array([(c % 8, c // 8) for c in range(CHANNEL_COUNT)])
@@ -61,7 +53,7 @@ class ResponseModel:
         delay = FIRST_ANSWER + int(
             RATE * (0.001 * distance + self._answers.exponential(0.003))
         )
-        # A run in the simulator may already have passed this moment.
+        # may already be in the past
         heapq.heappush(
             self._queue, (max(frame + delay, self.now), channel, False)
         )
@@ -71,7 +63,7 @@ class ResponseModel:
             abs(current_ua) + HALF_CURRENT_UA
         )
         if strength <= 0:
-            return    # a network that ignores pulses stays exactly as it is
+            return    # ignores pulses
         for other in self.channels:
             distance = float(self._distance[channel, other])
             chance = strength * math.exp(-distance / self.settings.spread)

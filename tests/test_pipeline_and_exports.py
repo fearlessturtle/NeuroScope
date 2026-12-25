@@ -178,7 +178,7 @@ def test_command_line_report(tmp_path, capsys, eeg):
     assert main(arguments) == 1
     assert "no file" in capsys.readouterr().err
     assert main(arguments[:2] + arguments[3:]) == 0
-    # A second run does not overwrite the first.
+    # no overwriting
     names = sorted(p.name for p in (tmp_path / "out").iterdir())
     assert names == [
         "own_data_neuroscope.pdf", "own_data_neuroscope.zip",

@@ -2,11 +2,8 @@
 Case study: does alpha power rise when people close their eyes?
 
 It normally does, so the study also checks that NeuroScope finds a known
-effect in real recordings. The choices below were fixed before looking at
-the results: which people, electrodes, band, reference and test.
-
-The recordings are not part of NeuroScope. ``eyes_results.json`` holds only
-values derived from them, with their source and licence.
+effect in real recordings. ``eyes_results.json`` holds only values
+derived from them, with their source and licence.
 """
 
 from __future__ import annotations
@@ -34,7 +31,7 @@ from neuroscope.integrations.edf import open_edf
 
 RESULTS = Path(__file__).with_name("eyes_results.json")
 
-# PhysioNet's copy on AWS Open Data has the same files and checksums.
+# PhysioNet's copy: same files and checksums
 BASE_URL = "https://physionet-open.s3.amazonaws.com/eegmmidb/1.0.0"
 PERSON_BYTES = 2_600_000
 MAX_PEOPLE = 109
@@ -64,12 +61,9 @@ MAX_HZ = 45.0
 
 
 def measure(eyes_open: Recording, eyes_closed: Recording) -> dict[str, Any]:
-    """
-    Compare two recordings of one person.
+    """Compare two recordings of one person.
 
     Uses the average of all electrodes as reference and Welch spectra.
-    Changes are in decibels: 10 log10 of closed over open. +3 dB is about
-    twice the power.
     """
     spectra, names = {}, None
     for state, recording in (("open", eyes_open), ("closed", eyes_closed)):
@@ -117,12 +111,10 @@ def _names(recording: Recording) -> list[str]:
 
 
 def summarise(people: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """
-    Results over people, who are the independent observations.
+    """Results over people, who are the independent observations.
 
     The one planned test is a two-sided Wilcoxon signed-rank test of the
-    alpha change at the chosen electrodes. The interval for the median comes
-    from 10,000 bootstrap samples of people. Other bands have no test.
+    alpha change at the chosen electrodes.
     """
     if len(people) < 6:
         raise ValueError("At least 6 people are needed for the test.")
@@ -143,7 +135,7 @@ def summarise(people: dict[str, dict[str, Any]]) -> dict[str, Any]:
     ])
 
     def typical(state: str) -> list[float]:
-        # The median of logarithms, so that no single person dominates.
+        # log median: no single person dominates
         values = np.array([p[f"spectrum_{state}"] for p in people.values()])
         floor = np.finfo(float).tiny
         return np.median(
@@ -185,11 +177,9 @@ def download(
     people: list[int], folder: str | os.PathLike, confirmed: bool = False,
     fetch: Callable[[str], bytes] = _fetch,
 ) -> None:
-    """
-    Get both baseline runs of some people. Files already there are kept.
+    """Get both baseline runs of some people. Files already there are kept.
 
-    ``confirmed`` means that the user has seen the size and the licence. Each
-    file must match the checksum that PhysioNet publishes.
+    ``confirmed`` means that the user has seen the size and the licence.
     """
     if not confirmed:
         raise PermissionError("Downloads need the user's confirmation.")
@@ -271,10 +261,9 @@ _SIDEWAYS = {0: 0.0, 1: 0.22, 2: 0.44, 3: 0.67, 4: 0.92, 5: 1.12}
 
 
 def head_position(name: str) -> tuple[float, float]:
-    """
-    Schematic place of a 10-10 electrode seen from above, nose up.
+    """Schematic place of a 10-10 electrode seen from above, nose up.
 
-    Odd numbers are on the left. The scale is only for drawing.
+    Odd numbers are on the left.
     """
     letters = name.rstrip("0123456789").upper()
     digits = name[len(letters):]

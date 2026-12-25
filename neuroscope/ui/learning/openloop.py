@@ -35,7 +35,7 @@ RESULT, EACH, PLACES, SPACE, NUMBERS, DEVICE, SAVE = (
     "Result", "Every response", "Electrodes", "3D network", "Numbers",
     "Cortical Labs", "Save",
 )
-LINKS = 0.15        # weakest correlation that is drawn as a link
+LINKS = 0.15        # weakest link drawn
 MAX_H5_MB = 400
 
 
@@ -318,7 +318,6 @@ def through_simulator(
     runs = []
     for group, protocol in protocols.items():
         for number in range(count):
-            # Independent cultures, as they would be on a device.
             seed = engine.culture_seed(
                 session.seed, number + (count if group == CONTROL else 0))
             recording = learning_run.record_in_simulator(

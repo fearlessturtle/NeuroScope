@@ -10,8 +10,7 @@ GRID = "#1E2A40"
 TEXT = "#E8EEF7"
 MUTED = "#9AA8BD"
 
-# Order matters: neighbours stay distinct for colour-blind readers. Colours
-# are never reused for a ninth series.
+# colour-blind safe order
 SERIES = [
     "#338CED", "#E76624", "#00A888", "#D28E05",
     "#E24D8B", "#0AAC23", "#9887EF", "#EB6263",
@@ -25,7 +24,7 @@ SEQUENTIAL = [
     [0.0, "#10203A"], [0.25, "#0F4A96"], [0.5, "#257DE0"],
     [0.75, "#6AABF1"], [1.0, "#CCE3FD"],
 ]
-# Two hues around a neutral middle, for values with a sign.
+# diverging
 DIVERGING = [
     [0.0, "#338CED"], [0.25, "#24578F"], [0.5, "#2B3240"],
     [0.75, "#94403F"], [1.0, "#EB6263"],

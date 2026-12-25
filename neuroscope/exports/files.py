@@ -17,7 +17,7 @@ from neuroscope.core.methods import DISCLAIMER
 from neuroscope.core.pipeline import AnalysisResult
 from neuroscope.core.recording import Recording
 
-# Beyond this a CSV file is slow to write and to open. NumPy has no limit.
+# CSV limit; NumPy has none
 MAX_CSV_VALUES = 5_000_000
 
 

@@ -1,8 +1,8 @@
 """
 Read European Data Format (EDF and EDF+) files.
 
-Written from the public specification (https://www.edfplus.info), so no extra
-package is needed. EDF is common for EEG, and PhysioNet uses it.
+Written from the public specification (https://www.edfplus.info), so no
+extra package is needed.
 """
 
 from __future__ import annotations
@@ -48,8 +48,7 @@ def _read(
     try:
         if text(8) != "0":
             raise ValueError("not EDF")
-        # Patient and recording fields can identify a person. They are
-        # skipped, so they cannot end up in an export.
+        # skip patient fields (privacy)
         file.read(160)
         text(16)
         header_size, reserved = int(text(8)), text(44)

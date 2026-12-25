@@ -34,11 +34,9 @@ class Run:
 
 @dataclass(frozen=True)
 class Findings:
-    """
-    What an experiment showed.
+    """What an experiment showed.
 
-    ``verdict`` follows from the first row of ``tests`` alone. It was fixed
-    before any data existed, so that the best of many results is not chosen.
+    ``verdict`` follows from the first row of ``tests`` alone.
     """
 
     verdict: str
@@ -121,10 +119,9 @@ def per_culture(
 
 
 def verdict_of(tests: pd.DataFrame, has_control: bool) -> str:
-    """
-    From the main comparison: its permutation test and its interval.
+    """From the main comparison: its permutation test and its interval.
 
-    Both must speak for a difference. If only one does, the result is unclear.
+    Both must speak for a difference.
     """
     main = tests.iloc[0]
     if not has_control or not np.isfinite(main["p_value"]):

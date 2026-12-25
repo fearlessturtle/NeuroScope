@@ -224,7 +224,7 @@ def _run(plan: ExperimentPlan, engine: str, count: int) -> None:
             pair = (runs.run_simulator if engine == SDK
                     else runs.run_model)(chosen)
         except ValueError:
-            # A rare trigger can stay silent in one repeat, not in the first.
+            # may be empty in a repeat
             if first is None:
                 raise
             continue

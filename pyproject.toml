@@ -30,7 +30,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# cl-sdk is licensed CC BY-NC 4.0, which does not allow commercial use.
+# cl-sdk: CC BY-NC 4.0 (no commercial use)
 cortical-labs = ["cl-sdk>=1.0.0,<2"]
 open-ephys = ["pyzmq>=26"]
 test = ["pytest>=8", "tables>=3.10", "pyzmq>=26"]

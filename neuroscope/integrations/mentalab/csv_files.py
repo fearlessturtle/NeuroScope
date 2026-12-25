@@ -1,9 +1,7 @@
 """
 Open CSV files recorded with explorepy or the Explore Desktop app.
 
-explorepy itself is not needed. A recording is a set of files that share a
-name: ``x_ExG.csv`` (the signal), ``x_Meta.csv`` (sampling rate and units)
-and ``x_Marker.csv`` (events).
+explorepy itself is not needed.
 """
 
 from __future__ import annotations
@@ -30,11 +28,9 @@ def open_explore_csv(
     marker: str | os.PathLike | BinaryIO | None = None,
     modality: str = EEG,
 ) -> Recording:
-    """
-    Load the signal in microvolts.
+    """Load the signal in microvolts.
 
-    Given a path, the companion files are looked up next to it. Without a
-    Meta file, the sampling rate is worked out from the timestamps.
+    Given a path, the companion files are looked up next to it.
     """
     if isinstance(exg, (str, os.PathLike)):
         path = Path(exg).expanduser()
@@ -62,7 +58,7 @@ def open_explore_csv(
     if len(times) < 2 or not (np.diff(times) >= 0).all():
         raise ValueError("The timestamps are missing or run backwards.")
 
-    # Packets share their timestamps, so the mean step is the safe estimate.
+    # packets share timestamps: use the mean step
     span = times[-1] - times[0]
     measured = (len(times) - 1) / span if span > 0 else None
     details = _meta(meta)

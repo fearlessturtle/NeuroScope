@@ -1,10 +1,7 @@
 """
 The functions of NeuroScope 3, with their names and arguments.
 
-They now call the current analysis modules. New code should import those.
-Unlike version 3, ``firing_rate_statistics`` divides by the length of the
-recording instead of the time between a channel's own first and last spike,
-and the interval between bursts runs from an end to the next start.
+They now call the current analysis modules.
 """
 
 from __future__ import annotations

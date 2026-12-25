@@ -168,7 +168,7 @@ def test_the_scenes_need_no_internet():
     for name in re.findall(r'(?:src|href)="([^"]+)"', page):
         path, version = name.split("?v=")
         assert (WEB / path).is_file()
-        assert version == __version__    # or browsers show old files
+        assert version == __version__    # cache busting
     for name in re.findall(r"url\(([^)]+)\)", ours[1].read_text("utf-8")):
         assert (WEB / name).is_file()
 

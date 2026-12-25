@@ -8,8 +8,7 @@ from neuroscope.visualization.electrode_map import (
     create_electrode_map,
 )
 
-# Default MEA channel layout from the Cortical Labs API documentation
-# (notebook CL-00): numbered down the columns.
+# layout from the CL API docs
 LAYOUT = np.array([
     [0, 8, 16, 24, 32, 40, 48, 56],
     [1, 9, 17, 25, 33, 41, 49, 57],
@@ -53,7 +52,7 @@ def test_live_map_matches_the_documented_layout(spikes):
 def test_live_rates_count_only_the_latest_window(spikes):
     stats = calculate_live_channel_rates(spikes, window_s=2.0)
     stats = stats.set_index("channel")
-    # Channel 1 fires at 8.0, 8.5, 9.0, 9.5 and 10.0 seconds
+    # channel 1: 8.0 to 10.0 s
     assert stats.loc[1, "spike_count"] == 5
     assert stats.loc[1, "firing_rate_hz"] == pytest.approx(2.5)
 

@@ -1,11 +1,11 @@
 """
 Runs programs of the Neural Learning Lab in the simulator of cl-sdk.
 
-It starts the very program that NeuroScope hands out (``learning.program``),
-with the simulated learning culture in place of the random spikes of cl-sdk.
-The program runs in its own process, so that it cannot disturb a live
-recording. **It ends before the first pulse unless ``cl.is_simulator()`` is
-True.**
+It starts the very program that NeuroScope hands out
+(``learning.program``), with the simulated learning culture in place of
+the random spikes of cl-sdk. The program runs in its own process, so
+that it cannot disturb a live recording. **It ends before the first
+pulse unless ``cl.is_simulator()`` is True.**
 """
 
 from __future__ import annotations
@@ -38,10 +38,9 @@ def record_in_simulator(
     protocol: Protocol, culture: CultureSettings, seed: int, title: str,
     keep: Path | None = None, timeout_s: float = 900,
 ) -> Recording:
-    """
-    One simulated culture goes through the protocol by way of the CL API.
+    """One simulated culture goes through the protocol by way of the CL API.
 
-    Returns what the .h5 file of cl-sdk holds. ``keep`` also saves that file.
+    Returns what the .h5 file of cl-sdk holds.
     """
     if not simulator_available():
         raise ValueError(

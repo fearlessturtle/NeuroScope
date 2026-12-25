@@ -59,11 +59,9 @@ def header(title: str, purpose: str, recording: Recording | None) -> None:
 
 @contextmanager
 def section(title: str = "") -> Iterator[None]:
-    """
-    One part of a page. A problem in it does not take down the rest.
+    """One part of a page. A problem in it does not take down the rest.
 
-    A ValueError is a message for the user. Anything else is a fault in the
-    program, so it is logged as well.
+    A ValueError is a message for the user.
     """
     if title:
         st.subheader(title)
@@ -89,7 +87,7 @@ def method_note(*names: str) -> None:
                 f"**Assumes.** {method.assumes}\n\n"
                 f"**Limits.** {method.limits}"
             )
-            # A tilde or a dollar sign would start formatting.
+            # escape Markdown
             st.markdown(text.replace("$", r"\$").replace("~", r"\~"))
             if method.references:
                 st.markdown("**References.** " + "; ".join(

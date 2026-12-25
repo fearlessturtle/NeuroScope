@@ -1,12 +1,7 @@
 """
 Live EEG and other surface signals from Mentalab Explore Pro.
 
-Explorepy 4 supports Explore Pro only. It runs in a separate process (see
-``explore_bridge``), by default with the same Python. Set the environment
-variable NEUROSCOPE_EXPLOREPY_PYTHON to the Python of another environment to
-keep its fixed package versions away from NeuroScope.
-
-Tested with explorepy's own file replay, not with a device.
+Explorepy 4 supports Explore Pro only.
 """
 
 from __future__ import annotations
@@ -191,7 +186,7 @@ class ExploreStream(LiveSource):
             samples = np.asarray(message["samples"], dtype=np.float32)
             now = float(message["time"])
 
-            # Each packet has one time. A long step means lost packets.
+            # long step: lost packets
             lost = 0
             if last_time is not None:
                 step = (now - last_time) * self._rate

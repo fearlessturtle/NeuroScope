@@ -16,11 +16,9 @@ class Stopped(Exception):
 
 
 class Job(Generic[T]):
-    """
-    ``work`` gets a function that takes its progress from 0 to 1.
+    """``work`` gets a function that takes its progress from 0 to 1.
 
-    The thread never touches Streamlit. Pages read ``share``, ``result`` and
-    ``error``.
+    The thread never touches Streamlit.
     """
 
     def __init__(self, title: str, key: str,

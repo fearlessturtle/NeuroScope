@@ -1,18 +1,7 @@
 """
 Import CL1 HDF5 recordings (made with ``neurons.record()``).
 
-File layout, taken from cl-sdk 1.0.1 and docs.corticallabs.com:
-
-    /                 attributes: frames_per_second, start_timestamp,
-                      duration_frames, channel_count, file_format, ...
-    /spikes           table: timestamp (frames), channel, samples (75 x µV)
-    /stims            table: timestamp (frames), channel
-    /samples          int16 raw signal, frames x channels
-    /data_stream      application data streams
-
 Each group or table is absent when it was excluded from the recording.
-Only spikes are imported. The raw signal is never read, so long
-recordings open quickly.
 """
 
 import io
@@ -26,8 +15,7 @@ import pandas as pd
 
 CL1_EXTENSIONS = (".h5", ".hdf5")
 
-# Waveforms are kept in memory one record at a time, so very long
-# recordings are capped. Spike times and channels are never capped.
+# cap for waveforms only, not for spikes
 MAX_WAVEFORMS = 100_000
 
 
@@ -37,17 +25,10 @@ def is_cl1_recording(filename):
 
 
 def load_cl1_recording(source, max_waveforms=MAX_WAVEFORMS):
-    """
-    Load the detected spikes of a CL1 recording.
+    """Load the detected spikes of a CL1 recording.
 
-    ``source`` is a path or an uploaded file object.
-
-    Returns the same three values as ``collect_cl_data``:
-        spikes: DataFrame with timestamp_s and channel
-        waveforms: list of waveform records
-        metadata: recording information, with any ``import_warnings``
-
-    timestamp_s is measured from the first frame of the recording.
+    ``source`` is a path or an uploaded file object. timestamp_s is measured
+    from the first frame of the recording.
     """
 
     if isinstance(source, (str, os.PathLike)):
@@ -113,8 +94,7 @@ def _read_recording(file, name, max_waveforms):
     duration_frames = _positive_number(attributes, "duration_frames")
     channel_count = _positive_number(attributes, "channel_count")
 
-    # Integer frames are kept until the final division, so no
-    # precision is lost on long recordings.
+    # integers until the final division
     frames = table.fields("timestamp")[:].astype(np.int64)
     channels = table.fields("channel")[:].astype(np.int64)
 
@@ -169,7 +149,7 @@ def _read_recording(file, name, max_waveforms):
         "source": "CL1 HDF5 recording",
         "file_name": name,
         "file_format_version": version,
-        # The SDK simulator marks its recordings with version "SDK".
+        # "SDK" marks simulator recordings
         "simulator": version == "SDK",
         "sampling_rate_hz": frames_per_second,
         "channel_count": channel_count,
@@ -206,8 +186,7 @@ def _frames_from_start(frames, attributes, duration_frames, warnings):
     start = attributes.get("start_timestamp")
 
     if relative is None:
-        # The SDK treats timestamps as relative when the flag is absent.
-        # Only depart from that if the numbers rule it out.
+        # no flag: relative, unless the numbers disagree
         relative = not (
             start is not None
             and duration_frames is not None
@@ -288,11 +267,10 @@ class _PlainUnpickler(pickle.Unpickler):
 
 
 def _read_attribute(attrs, name):
-    """
-    Read one HDF5 attribute as a plain Python value.
+    """Read one HDF5 attribute as a plain Python value.
 
-    Recordings are written with PyTables, which stores dictionaries such
-    as file_format as pickled bytes. Unreadable values become None.
+    Recordings are written with PyTables, which stores dictionaries such as
+    file_format as pickled bytes.
     """
 
     try:

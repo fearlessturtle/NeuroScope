@@ -29,7 +29,7 @@ SIGNED = LinearSegmentedColormap.from_list(
 
 
 def _axes(title: str, x: str, y: str, size=(8, 4)) -> tuple[Figure, object]:
-    # Figure instead of pyplot, which is not safe in threads.
+    # pyplot is not thread-safe
     figure = Figure(figsize=size, layout="constrained", facecolor="white")
     axes = figure.subplots()
     axes.set_title(title, loc="left", color=INK, fontsize=12)
@@ -200,7 +200,7 @@ def _figures(result: AnalysisResult) -> Iterator[tuple[str, Figure]]:
         try:
             figure = draw(result)
         except (KeyError, ValueError):
-            continue    # this recording has no such result
+            continue    # no such result
         yield name, _footer(figure, result)
 
 

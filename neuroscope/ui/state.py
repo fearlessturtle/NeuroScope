@@ -16,19 +16,18 @@ from neuroscope.integrations.live_monitor import LiveMonitor
 T = TypeVar("T")
 MAX_RESULTS = 80
 
-# The demo shares a small server between its visitors.
+# limits of the demo server
 DEMO_MAX_RECORDINGS = 2
 DEMO_MAX_RESULTS = 20
 DEMO_ARRAY_S = 10
-DEMO_RATE_HZ = 12_500    # half the rate of a CL1, for half the memory
+DEMO_RATE_HZ = 12_500    # half the CL1 rate
 
 
 def is_demo() -> bool:
-    """
-    True in the public online demo.
+    """True in the public online demo.
 
-    The demo leaves out everything that reaches this computer or the network:
-    devices, files by path, and downloads. Set NEUROSCOPE_DEMO=1 to try it.
+    The demo leaves out everything that reaches this computer or the
+    network: devices, files by path, and downloads.
     """
     return os.environ.get("NEUROSCOPE_DEMO", "").strip().lower() in (
         "1", "true", "yes", "on"
@@ -44,7 +43,7 @@ def init() -> None:
     s.setdefault("settings", AnalysisSettings())
     s.setdefault("open_ephys", {"host": "localhost", "port": 5556})
     s.setdefault("messages", [])
-    # A widget's value can only be set before the widget is drawn.
+    # set before the widget is drawn
     if "switch_to" in s:
         s.active = s.pop("switch_to")
     if s.get("active") not in s.library:
@@ -141,11 +140,9 @@ def cached(
     name: str, compute: Callable[[], T], *parameters: Any,
     key: int | None = None,
 ) -> T:
-    """
-    Compute once per recording and set of parameters.
+    """Compute once per recording and set of parameters.
 
-    Every parameter that changes the result must be passed. The key of the
-    recording stands for its data, which never changes after loading.
+    Every parameter that changes the result must be passed.
     """
     results = st.session_state.results
     place = (

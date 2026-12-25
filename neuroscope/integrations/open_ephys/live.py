@@ -1,13 +1,7 @@
 """
 Live signals from the Open Ephys GUI.
 
-NeuroScope does not talk to Open Ephys hardware directly. The GUI runs the
-device, and its "ZMQ Interface" plugin sends one stream over the network. The
-message layout follows the plugin's documentation. The GUI's own web server
-says whether it is acquiring.
-
-Tested against a stand-in that sends the documented messages, not against the
-GUI or a device.
+NeuroScope does not talk to Open Ephys hardware directly.
 """
 
 from __future__ import annotations
@@ -44,7 +38,7 @@ def gui_mode(
     host: str = "localhost", port: int = STATUS_PORT, timeout_s: float = 1.0
 ) -> str | None:
     """IDLE, ACQUIRE or RECORD, or None if no GUI answers."""
-    # A local program is asked, so a configured web proxy must not be used.
+    # local: skip the web proxy
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         with opener.open(
@@ -122,8 +116,7 @@ class OpenEphysStream(LiveSource):
         self._data.connect(f"tcp://{self.host}:{self.data_port}")
         self._open_beat()
 
-        # The channels are only known from the data. A channel seen for the
-        # second time means that the first block is complete.
+        # a repeated channel ends the first block
         names: dict[int, str] = {}
         deadline = time.monotonic() + self.connect_timeout_s
         while time.monotonic() < deadline:
@@ -179,7 +172,7 @@ class OpenEphysStream(LiveSource):
             self._beat_waiting = False
         if now - self._last_beat < 2:
             return
-        # A request without an answer blocks the socket, so replace it.
+        # unanswered request blocks the socket
         if self._beat_waiting:
             self._open_beat()
         self._beat.send_string(json.dumps({
@@ -232,7 +225,7 @@ class OpenEphysStream(LiveSource):
             last_data = time.monotonic()
             number = int(content["sample_num"])
             if origin is not None and number < expected:
-                # Acquisition was restarted and counts from zero again.
+                # acquisition restarted
                 if expected - number > self._rate:
                     raise ConnectionError("Acquisition was restarted.")
                 continue
@@ -240,8 +233,7 @@ class OpenEphysStream(LiveSource):
                 int(content["channel_num"])
             ] = samples
 
-            # A block with a missing channel is dropped once a later one is
-            # complete.
+            # drop incomplete blocks
             block = blocks[number]
             if any(c not in block for c in self._channels):
                 continue

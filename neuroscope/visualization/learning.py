@@ -216,7 +216,6 @@ def array_values(
         z=picture, text=text, texttemplate="%{text}", xgap=2, ygap=2,
         zmin=-top if signed else 0, zmax=top,
         colorscale=DIVERGING if signed else SEQUENTIAL,
-        # Plotly picks dark or light text by the colour below it.
         textfont={"size": 10}, colorbar={"title": unit},
         hovertemplate="Electrode %{text}<br>%{z:.2f} " + unit
                       + "<extra></extra>",
@@ -409,7 +408,7 @@ def session_forest(table: pd.DataFrame, title: str) -> go.Figure:
     """The main comparison of several sessions, with 95% intervals."""
     table = table.sort_values("session", ascending=False)
     names = [f"{t[:10]} {t[11:19]}" for t in table["created_utc"]]
-    # Two sessions of the same second still need their own row.
+    # same second, separate rows
     names = [n if names.count(n) == 1 else f"{n} ({k + 1})"
              for k, n in enumerate(names)]
     figure = go.Figure(go.Scatter(

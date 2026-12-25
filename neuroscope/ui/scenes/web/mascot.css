@@ -1,4 +1,3 @@
-/* Nova and Pixel in the corner of a page, drawn from pictures. */
 .st-key-ns_pixel { position: absolute; width: 0; height: 0; overflow: hidden; }
 #ns-pals { --main: #3F93FF; --back: #090D14; --text: #E6EDF7; --soft: #A9B6C8; --type: "JetBrains Mono", ui-monospace, monospace; position: fixed; inset: 0; z-index: 9990; pointer-events: none; font: 13px/1.55 var(--type); color: var(--text); }
 #ns-pals.living { --main: #1FE0A8; --back: #02150F; }

@@ -1,27 +1,8 @@
 """
-Teaching a simulated culture to play a game.
+A simulated culture learns a game from feedback.
 
-The set-up follows published work with living cultures (DishBrain, and the
-embodied neurocomputation framework of Cortical Labs). None of their code is
-used here:
-
-1. What happens in the game reaches eight sensory electrodes as pulses.
-2. The network fires. Its motor electrodes are read out in one group per move.
-3. The busiest group decides the move.
-4. The outcome comes back as stimulation: an orderly burst after a good move,
-   noise after a bad one.
-
-**The network is simulated and its way of learning is built in.** Connections
-from sensory to motor electrodes grow when they were busy before an orderly
-burst, and shrink when they were busy before noise. That is a textbook rule,
-REINFORCE, for random spikes. Living cells may work in another way, and a
-result here says nothing about them.
-
-Two of the games are about quantum physics (``core.quantum``). The network
-learns a task, not physics, and nothing in it or in a neuron is quantum here.
-
-Two controls play the same game. One gets feedback that has nothing to do
-with its moves, the other gets none. Only what goes beyond them is learning.
+The network and its learning rule (REINFORCE) are simulated. Results say
+nothing about living cells. Two control groups play the same game.
 """
 
 from __future__ import annotations
@@ -34,17 +15,17 @@ import pandas as pd
 
 from neuroscope.core import quantum
 
-SENSE = tuple(range(8, 16))    # one column of the CL1 array
+SENSE = tuple(range(8, 16))    # one array column
 TAUGHT, SCRAMBLED, SILENT = "taught", "random feedback", "no feedback"
 CONDITIONS = (TAUGHT, SCRAMBLED, SILENT)
 BLOCKS = 10
 GOOD, BAD = 1, -1
 
-# Invented values, chosen so that a lesson of a few minutes shows learning.
-RATE_HZ = 4.0          # motor spikes per second without input
-GAIN_HZ = 9.0          # more spikes for each pulse and full connection
-STRONGEST = 1.0        # connections stay between 0 and this
-MEMORY = 0.8           # how much of the recent activity is remembered per step
+# invented values, tuned for a short lesson
+RATE_HZ = 4.0          # motor spikes/s without input
+GAIN_HZ = 9.0          # extra spikes per pulse
+STRONGEST = 1.0        # maximum weight
+MEMORY = 0.8           # activity trace kept per step
 
 
 def motor_groups(moves: int) -> list[tuple[int, ...]]:
@@ -55,12 +36,9 @@ def motor_groups(moves: int) -> list[tuple[int, ...]]:
 
 
 class DoubleSlit:
-    """
-    Was the path of the electrons watched? Only the screen can tell.
+    """Was the path of the electrons watched? Only the screen can tell.
 
-    Twelve electrons cross two slits one by one. Each of the eight senses is
-    one zone of the screen and gets pulses for the electrons that landed there.
-    Stripes mean that nobody watched. The physics is in ``core.quantum``.
+    Twelve electrons cross two slits one by one.
     """
 
     name = "Double slit"
@@ -92,13 +70,9 @@ class DoubleSlit:
 
 
 class QubitLock:
-    """
-    A lock that opens only if a qubit answers "up".
+    """A lock that opens only if a qubit answers "up".
 
-    The qubit starts at one of eight angles, and the senses say which one. The
-    network can turn it by 45 degrees to either side, or measure it. Measuring
-    gives an answer by chance, more likely up the closer the qubit points to
-    up, and uses the qubit up. So it pays to turn first.
+    The qubit starts at one of eight angles, and the senses say which one.
     """
 
     name = "Unlock the qubit"
@@ -109,7 +83,7 @@ class QubitLock:
 
     def __init__(self, count: int, rng: np.random.Generator) -> None:
         self.count, self.rng = count, rng
-        self.place = rng.integers(0, 8, count)     # steps clockwise from up
+        self.place = rng.integers(0, 8, count)     # clockwise from up
         self.opened = np.zeros(count, dtype=int)
         self.measured = np.zeros(count, dtype=int)
 
@@ -200,7 +174,7 @@ class Shapes:
     step_s = 0.5
     wrong = 0.12
     score_name = "Right answers"
-    # Eight dots around the middle of a 3 x 3 picture, clockwise from the top.
+    # border of a 3 x 3 grid, clockwise
     shapes = np.array([
         (1, 0, 1, 0, 1, 0, 1, 0), (0, 1, 0, 1, 0, 1, 0, 1),
         (1, 1, 0, 0, 1, 1, 0, 0),
@@ -234,8 +208,8 @@ GAMES = {game.name: game for game in (DoubleSlit, QubitLock, Food, Shapes)}
 class Lesson:
     game: str = DoubleSlit.name
     minutes: float = 10.0
-    cultures: int = 16         # simulated networks in each group
-    learning: float = 0.005    # how much one feedback can change
+    cultures: int = 16         # networks per group
+    learning: float = 0.005    # learning rate
     seed: int = 1
 
 
@@ -244,9 +218,9 @@ class Played:
     """What came of a lesson."""
 
     lesson: Lesson
-    scores: pd.DataFrame       # condition, culture, block, minute, score
+    scores: pd.DataFrame
     replays: dict[str, dict]
-    connections: dict[str, np.ndarray]   # sense x move, before and after
+    connections: dict[str, np.ndarray]   # sense x move
 
     def summary(self) -> pd.DataFrame:
         """First and last tenth of the lesson, for every group."""
@@ -337,7 +311,7 @@ def teach(lesson: Lesson) -> Played:
     steps = int(lesson.minutes * 60 / kind.step_s)
     count = lesson.cultures
     rows, replays, connections = [], {}, {}
-    share = np.full(steps, 0.5)    # good outcomes among the taught, over time
+    share = np.full(steps, 0.5)    # share of good outcomes over time
     for number, condition in enumerate(CONDITIONS):
         game = kind(count, np.random.default_rng([lesson.seed, 1]))
         culture = Culture(
@@ -368,7 +342,7 @@ def teach(lesson: Lesson) -> Played:
                 so_far += [(outcome == GOOD).sum(), (outcome != 0).sum()]
                 share[step] = so_far[0] / so_far[1]
             elif condition == SCRAMBLED:
-                # As many good and bad ones, but at random.
+                # random feedback, same ratio
                 coin = np.where(luck.random(count) < share[step], GOOD, BAD)
                 feedback = np.where(outcome != 0, coin, 0)
             else:

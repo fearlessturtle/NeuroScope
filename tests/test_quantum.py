@@ -14,11 +14,11 @@ def test_the_wavelength_of_the_electrons():
 
 def test_stripes_are_the_square_of_two_added_waves():
     x = np.linspace(-1, 1, 201)
-    # Two slits, half a distance to either side of the middle.
+    # two slits
     one = np.sinc(x * quantum.SLIT_NM / quantum.APART_NM)
     both = one * (np.exp(1j * np.pi * x) + np.exp(-1j * np.pi * x)) / 2
     assert np.allclose(quantum.pattern(x), abs(both) ** 2)
-    # Watched: the chances add up instead of the waves. No stripes.
+    # watched: no stripes
     assert np.allclose(quantum.pattern(x, 1.0), one ** 2 / 2)
 
 
@@ -43,7 +43,7 @@ def test_electrons_land_with_the_expected_chance(watched):
 def test_nobody_can_be_better_than_the_best_score():
     few, many = quantum.best_score(4), quantum.best_score(40)
     assert 60 < few < quantum.best_score(12) < many < 100
-    # The simplest good rule: 9 or more of 12 electrons on bright zones.
+    # simple rule: 9 of 12 on bright zones
     random = np.random.default_rng(3)
     right = []
     for watched in (0.0, 1.0):

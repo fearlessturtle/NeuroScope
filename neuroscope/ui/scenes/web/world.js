@@ -1,16 +1,4 @@
-/*
- * The 3D world: a laboratory that you fly through, with an electrode array in
- * the middle and a place for every page of the app around it.
- *
- * Results: columns, spike flashes, links, traces, spectra, the head and the
- * game. Drawn for atmosphere: the laboratory, its screens, the cells, the
- * particles and the character. Nothing is computed here. Everything is served
- * by the app, so it needs no internet.
- *
- * The picture goes straight to the screen, without passes for effects. On
- * built-in graphics such a pass can cost ten times as much as the world
- * itself, so the glow is painted with sprites instead.
- */
+// The 3D world. Data: columns, flashes, links, curves, head, game. The rest is decoration.
 (() => {
   "use strict";
   const T = THREE;
@@ -21,12 +9,12 @@
   let { INK, MAIN, PALE, SECOND, THIRD, BODY, EDGE, LOW } = SKINS.lab;
   const GOLD = "#E3B25A", AMBER = "#FFB454", RED = "#EB6263", BLUE = "#4C9DF5", MARK = "#FF8A4C";
   const RING = 74, HALF = 32, TALL = 15, WALL = 156, FOG = 0.0046;
-  const SHARP = [2, 1.25, 1, 0.8, 0.6];    // pixels per point, from finest to fastest
+  const SHARP = [2, 1.25, 1, 0.8, 0.6];    // pixel ratios, finest first
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const { textSprite, short } = window.NeuroKit;
 
-  // The same drawing every time, so that places can be recognised.
+  // fixed seed
   function dice(seed) {
     return () => {
       seed = (seed + 0x6D2B79F5) | 0;
@@ -49,13 +37,13 @@
   }
   const button = (text, run, more = {}) => el("button", { type: "button", on: { click: run }, ...more }, text);
 
-  // Own shaders end like those of three.js, so that all colours match.
+  // same colours as three.js
   const paint = (options) => new T.ShaderMaterial({ ...options, fragmentShader: options.fragmentShader.replace(/\}\s*$/,
     "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}") });
   const FOG_GLSL = `
     uniform vec3 uInk; uniform float uFog;
     float fog(float d) { return 1.0 - exp(-uFog * uFog * d * d); }
-    // Things right in front of the camera dissolve instead of filling the view.
+    // fade near the camera
     void clearNear(float d) { if (fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) > smoothstep(1.5, 7.0, d)) discard; }`;
   const FLASH_GLSL = `
     uniform sampler2D uFlash; uniform float uCount;
@@ -93,7 +81,7 @@
     });
   }
 
-  // A tube that gets thinner, with the electrodes at both of its ends.
+  // tapered tube
   function branch(curve, from, to, thick, thin, tint, near) {
     const rows = Math.max(5, Math.round(curve.getLength() / 0.8)), sides = 7;
     const tube = new T.TubeGeometry(curve, rows, 1, sides), p = tube.attributes.position;
@@ -138,7 +126,7 @@
     }
     shape.deleteAttribute("uv");
     shape.computeVertexNormals();
-    // Icosahedra share no vertices, so round normals look smoother.
+    // smooth normals
     const n = shape.attributes.normal;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
     return shape;
@@ -147,7 +135,7 @@
   const glow = (color, opacity = 1, more = {}) => new T.MeshBasicMaterial({
     color, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, ...more });
 
-  // A flat band along points in one plane, for curves that stay visible from afar.
+  // flat band
   function band(points, width) {
     const p = [], index = [];
     points.forEach(([x, y], i) => {
@@ -233,7 +221,7 @@
         uniform vec3 uInk, uMain, uSecond; uniform float uTime;
         float box(float v, float a, float b) { float f = fwidth(v) + 0.0005; return smoothstep(a - f, a + f, v) - smoothstep(b - f, b + f, v); }
         float dice(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        // Panels, light strips and status lamps. x runs round the hall, y goes up.
+        // x: around, y: up
         vec3 wall(float x, float y) {
           float n = x * 96.0, part = floor(n), u = fract(n), kind = mod(part, 8.0);
           float up = y / 15.0, row = floor(up), v = fract(up), shade = dice(vec2(part, row));
@@ -274,7 +262,7 @@
           c = mix(c, uInk * 0.4, line * smoothstep(120.0, 30.0, d));
           c += uMain * 0.42 * (box(r, 57.0, 57.35) + box(r, 91.0, 91.4)) + uMain * 0.05 * exp(-pow((r - 74.0) / 14.0, 2.0));
           c += uMain * 0.05 * exp(-r * r / 2300.0);
-          // What the polished floor mirrors: the wall and the rings above.
+          // floor reflection
           vec3 ray = normalize(vP - cameraPosition); ray.y = abs(ray.y);
           float b = dot(vP.xz, ray.xz), q = dot(ray.xz, ray.xz), far = (-b + sqrt(max(0.0, b * b + q * (24336.0 - r * r)))) / max(q, 1e-4);
           vec3 at = vP + ray * far;
@@ -565,18 +553,17 @@
 
     company(dt, f, side, up) {
       const c = this.friend, intro = this.hud.open === "intro", says = this.hud.talking(), narrow = innerWidth < innerHeight, h = this.haste, want = V(), face = intro || says, wide = narrow ? 1.7 : 2.5;
-      // Slower under the pointer, so that the cat is easy to click.
+      // slower under the pointer
       const pace = face ? 0 : (this.calm ? 0.25 : 0.9 + 1.5 * h) * (this.hud.resting ? 0.15 : 1);
       c.pace += (pace - c.pace) * Math.min(1, dt * 3); c.turn += dt * c.pace;
       const a = c.turn, x = Math.cos(a), z = Math.sin(a);
-      // The circle is tilted: high in front of her, low behind, so that it does not hide her.
+      // tilted orbit
       if (intro) want.copy(narrow ? V(2.1, 1.2, 1) : V(2.7, -1.1, 1.4));
       else if (says) want.addScaledVector(side, narrow ? -1.15 : -2.2).addScaledVector(up, 1.0).addScaledVector(f, -1.8);
       else want.addScaledVector(side, wide * x).addScaledVector(up, 0.25 + 1.3 * z + 0.25 * Math.sin(2 * a + 0.7)).addScaledVector(f, 1.9 * z + 0.3);
       want.y += 0.12 * Math.sin(this.time * 1.7 + 1);
       if (c.off.distanceTo(want) > 30 || !this.time) c.off.copy(want); else c.off.lerp(want, 1 - Math.exp(-dt * (face ? 4.5 : 7)));
       c.at.copy(this.flyer.position).add(c.off);
-      // The way the cat flies: along the circle, and onwards with Nova.
       const way = V().addScaledVector(side, -wide * z * c.pace).addScaledVector(up, 1.3 * x * c.pace).addScaledVector(f, 1.9 * x * c.pace).addScaledVector(this.vel, 0.09), eye = this.camera.position;
       const yaw = face ? Math.atan2(eye.x - c.at.x, eye.z - c.at.z) : way.lengthSq() > 0.02 ? Math.atan2(way.x, way.z) : c.yaw;
       const turn = Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw)) * Math.min(1, dt * 7), ease = Math.min(1, dt * 5);
@@ -640,7 +627,7 @@
       const frame = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(W + 1, H + 1, 1.4)), new T.LineBasicMaterial({ color: MAIN, fog: false })); frame.position.set(0, low + H / 2, 0); g.add(frame);
       const block = (w, h, x, y, color) => { const m = new T.Mesh(new T.BoxGeometry(w, h, 0.8), flat(color)); m.position.set(x, y, 0); g.add(m); return m; };
       block(0.35, 3.9, -4.4, low + H - 1.95, "#5D6B7E"); block(0.35, 1.1, -4.4, low + H / 2, "#5D6B7E"); block(0.35, 3.9, -4.4, low + 1.95, "#5D6B7E"); block(0.16, H, 0.6, low + H / 2, PALE);
-      // One mesh for all dots and one for all bars, so that the world stays fast.
+      // one mesh each, faster
       const dots = new T.InstancedMesh(new T.SphereGeometry(0.2, 10, 8), flat("#FFFFFF"), many), bars = new T.InstancedMesh(new T.PlaneGeometry(1, H / BINS * 0.85), flat("#FFFFFF"), 2 * BINS); dots.frustumCulled = bars.frustumCulled = false; g.add(dots, bars);
       const main = new T.Color(MAIN), amber = new T.Color(AMBER); for (let n = 0; n < 2 * BINS; n++) bars.setColorAt(n, n < BINS ? main : amber);
       const signs = { before: this.text(g, "before the lesson", 0, 15.3, 0, 1.3), after: this.text(g, "after the lesson", 0, 15.3, 0, 1.3) };
@@ -890,7 +877,7 @@
       const start = this.pos.clone(), end = place.stand, far = start.distanceTo(end), middle = start.clone().lerp(end, 0.5);
       const across = Math.hypot(middle.x, middle.z) < 52;
       middle.y = Math.max(middle.y, across ? 27 : 15);
-      if (across && Math.hypot(middle.x, middle.z) < 20) middle.x += 20;   // round the microscope
+      if (across && Math.hypot(middle.x, middle.z) < 20) middle.x += 20;
       const [yaw, pitch] = this.aim(end, place.look);
       const turn = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw));
       this.route = { curve: new T.CatmullRomCurve3([start, middle, end]), t: 0, time: clamp(far / 26, 1.6, 5.5), yaw: this.yaw, turn, pitch: this.pitch, to: pitch, then };
@@ -964,7 +951,7 @@
       this.vel.multiplyScalar(Math.exp(-dt * 1.75));
       this.pos.addScaledVector(this.vel, dt);
       this.bank += (clamp(-(side * 0.42 + turn * 0.4), -0.6, 0.6) - this.bank) * Math.min(1, dt * 4);
-      // Stay inside the world, above the chip and out of the microscope.
+      // keep inside
       const r = Math.hypot(this.pos.x, this.pos.z), edge = 124;
       if (r > edge) { this.pos.x *= edge / r; this.pos.z *= edge / r; }
       const floor = Math.max(Math.abs(this.pos.x), Math.abs(this.pos.z)) < HALF + 5 ? 3.2 : 2;
@@ -1011,13 +998,13 @@
       this.dust.geometry.setDrawRange(0, level < 3 ? 700 : 250); this.pixel?.soft([1, 1, 0.5, 0.34, 0.34][level]);
     }
 
-    // Uses less detail when the computer cannot keep up.
+    // less detail on slow computers
     pace(ms) {
       if (this.quality !== "auto" || this.hud.busy()) return;
       this.slow.push(ms); this.spent += ms;
       if (this.slow.length < 8 || (this.slow.length < 50 && this.spent < 1500)) return;
       const typical = this.slow.sort((a, b) => a - b)[this.slow.length >> 1]; this.slow = []; this.spent = 0;
-      // The next level that draws fewer points on this screen, or two further if it is far too slow.
+      // next faster level
       let next = SHARP.findIndex((r) => r < Math.min(devicePixelRatio || 1, SHARP[this.level])); if (typical > 60 && next > 0) next = Math.min(next + 1, SHARP.length - 1);
       if (typical > 22 && next > 0) this.grade(next);
       else if (typical > 60) this.hud.suggest();
@@ -1066,7 +1053,7 @@
       this.hud.frame();
     }
 
-    // Two lines of light behind the tips of the wings.
+    // wing trails
     trail(side, speed) {
       const shown = this.hud.open !== "intro" && !!this.doll, force = clamp(speed / 16, 0, 1);
       this.trails.forEach(({ at, mesh }, k) => {
@@ -1178,7 +1165,7 @@
       this.show("intro", el("h1", {}, "NeuroScope"), el("p", { class: "lead" }, d.in_short),
         el("div", { class: "choices" }, button("Take the tour", () => { this.start(); this.tour(0); }, { class: "strong" }), button("Fly on my own", () => this.start()), button("What is this?", () => { this.after = "intro"; this.book(); }), button("Simple view", () => this.world.send({ go: "Dashboard", id: Date.now() }))),
         el("p", { class: "note" }, el("b", { style: `color:${d.origin.color}` }, `${d.origin.icon} ${d.origin.label}`), ` ${d.origin.text}${d.array.cells ? " The laboratory, the cells and the character are drawings." : " The laboratory and the character are drawings."} The light above each electrode is data.`));
-      if (innerWidth > innerHeight) this.say(this.data.cat.hello);     // on a phone there is no room for both
+      if (innerWidth > innerHeight) this.say(this.data.cat.hello);     // no room on a phone
     }
     start() { this.hide(); this.world.fresh = false; this.keys.classList.remove("gone"); this.say(this.data.cat.start); }
 
@@ -1307,7 +1294,7 @@
       this.follow();
       if (offer && this.offered !== near) { this.offered = near; this.prompt.replaceChildren(el("kbd", {}, "E"), near.center ? " Open the array" : ` Open ${near.name}`); }
       if (w.replay) this.time.textContent = `${w.now.toFixed(1)} s`;
-      if (this.turns = ((this.turns || 0) + 1) % 4) return;    // the small map can lag a little
+      if (this.turns = ((this.turns || 0) + 1) % 4) return;    // every 4th frame
       const pen = this.mapView.getContext("2d"), S = 84, k = 78 / 132;
       pen.clearRect(0, 0, 168, 168); pen.strokeStyle = EDGE; pen.lineWidth = 1; pen.beginPath(); pen.arc(S, S, RING * k, 0, 7); pen.stroke();
       pen.fillStyle = LOW + "66"; pen.fillRect(S - 36 * k, S - 36 * k, 72 * k, 72 * k); pen.strokeRect(S - 36 * k, S - 36 * k, 72 * k, 72 * k);

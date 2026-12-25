@@ -57,7 +57,7 @@ def test_open_ephys_folder_and_zip(tmp_path):
     samples = np.arange(3000).reshape(1000, 3) % 200
     write_open_ephys(tmp_path / "session", samples, lost=True)
     recording = sources.open_file(tmp_path / "session")
-    assert recording.channel_count == 2    # the analog input is left out
+    assert recording.channel_count == 2    # no analog input
     np.testing.assert_allclose(
         recording.signals, samples[:, :2] * 0.195, rtol=1e-5
     )
@@ -110,7 +110,7 @@ class FakeGui(threading.Thread):
         self.zmq, self.skip, self.blocks = zmq, skip, blocks
         self.context = zmq.Context()
         self.data = self.context.socket(zmq.PUB)
-        for _ in range(20):    # find two neighbouring free ports
+        for _ in range(20):    # two free ports
             self.port = self.data.bind_to_random_port("tcp://127.0.0.1")
             self.beat = self.context.socket(zmq.REP)
             try:

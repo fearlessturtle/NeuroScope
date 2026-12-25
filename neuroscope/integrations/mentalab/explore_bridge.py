@@ -1,17 +1,4 @@
-"""
-Runs explorepy in its own process and passes the signal to NeuroScope.
-
-Kept apart for two reasons. explorepy needs exact versions of numpy and other
-packages, which clash with the rest of NeuroScope, so it may live in another
-Python environment. It also replaces Python's error handler with one that
-asks a question in the terminal, which would hang the web app.
-
-This file must not import NeuroScope. It writes one JSON object per line:
-
-    {"type": "info", "rate": 250.0, "channels": 8, "device": {...}}
-    {"type": "data", "time": 1.0, "samples": [[ch1, ch2, ...], ...]}
-    {"type": "error", "message": "..."}
-"""
+"""Runs explorepy in its own process and passes the signal to NeuroScope."""
 
 import argparse
 import json
@@ -28,7 +15,7 @@ def main() -> int:
     parser.add_argument("--file", help="ExG file to replay (interface csv)")
     options = parser.parse_args()
 
-    # Libraries print to stdout, which must stay clean for the data.
+    # stdout is for data only
     channel = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     lock = threading.Lock()
@@ -49,7 +36,7 @@ def main() -> int:
         sys.excepthook = original_hook
     try:
         import sentry_sdk
-        sentry_sdk.init()    # without an address nothing is reported
+        sentry_sdk.init()
     except ImportError:
         pass
 
@@ -80,7 +67,7 @@ def main() -> int:
         explore.stream_processor.subscribe(
             callback=forward, topic=TOPICS.raw_ExG
         )
-        # NeuroScope closes our input when it wants to stop.
+        # closed input means stop
         threading.Thread(
             target=lambda: (sys.stdin.read(), done.set()), daemon=True
         ).start()
@@ -102,5 +89,5 @@ def main() -> int:
 if __name__ == "__main__":
     code = main()
     sys.stderr.flush()
-    # explorepy's own threads can keep the process alive after an error.
+    # explorepy threads may block the exit
     os._exit(code)

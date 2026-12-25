@@ -13,7 +13,7 @@ from neuroscope.ui.components import chart, header, section, table
 from neuroscope.ui.learning import common
 from neuroscope.visualization import learning as charts
 
-MOST = 20       # sessions in one comparison
+MOST = 20
 
 
 def render(recording: Recording | None) -> None:

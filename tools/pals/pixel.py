@@ -128,7 +128,7 @@ def fur_part():
     blush = np.exp(-(((np.abs(x) - 0.43) / 0.10) ** 2
                      + ((y - 1.075) / 0.06) ** 2)) * (z > 0.5)
     c = mix(c, (1.0, 0.26, 0.30, 0.85, 0, 0), 0.45 * blush)
-    # How long the fur is; none on the eyes, the nose and inside the ears.
+    # fur length
     long = np.where(on_head, 0.75, 1.0) * np.where(on_tail, 1.35, 1)
     long = np.where((e[:, 1] > 0.02) & (y > 1.72), 0.45, long)
     long = long * np.where(inner, 0.15, 1)

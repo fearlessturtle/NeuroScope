@@ -1,10 +1,4 @@
-"""
-Can the responses tell which stimulus was given?
-
-A nearest-mean classifier: the mean response to each stimulus is learned from
-one part of the trials, and every other trial is given to the closest mean.
-Counts enter as square roots, which evens out their variance.
-"""
+"""Can the responses tell which stimulus was given?"""
 
 from __future__ import annotations
 
@@ -15,10 +9,10 @@ import numpy as np
 
 @dataclass(frozen=True)
 class Decoded:
-    accuracy: float            # share of trials given to the right stimulus
-    chance: float              # one over the number of stimuli
-    p_value: float             # share of shuffled labels that do as well
-    confusion: np.ndarray      # shown x answered, shares of each row
+    accuracy: float            # accuracy
+    chance: float              # 1 / number of stimuli
+    p_value: float             # p-value from shuffled labels
+    confusion: np.ndarray      # shown x answered
     names: tuple[str, ...]
 
 
@@ -40,7 +34,7 @@ def _answers(data: np.ndarray, labels: np.ndarray, count: int,
         shown = np.eye(count)[labels[~test]]
         means = shown.T @ data[~test] / np.maximum(
             shown.sum(axis=0), 1)[:, None]
-        # |x - m|^2 without the part that is the same for every mean.
+        # |x - m|^2 without the constant part
         far = (means ** 2).sum(axis=1) - 2 * data[test] @ means.T
         answers[test] = far.argmin(axis=1)
     return answers
@@ -50,12 +44,9 @@ def decode(
     counts: np.ndarray, labels: np.ndarray, folds: int = 5,
     shuffles: int = 200, seed: int = 0,
 ) -> Decoded:
-    """
-    Cross-validated accuracy, with a test against shuffled labels.
+    """Cross-validated accuracy, with a test against shuffled labels.
 
-    ``counts`` has one row per trial. Each stimulus needs at least ``folds``
-    trials, and the trials of a stimulus should be spread over time. Otherwise
-    slow drift can be mistaken for a difference between stimuli.
+    ``counts`` has one row per trial.
     """
     data = np.sqrt(np.asarray(counts, float).reshape(len(counts), -1))
     names, codes, many = np.unique(

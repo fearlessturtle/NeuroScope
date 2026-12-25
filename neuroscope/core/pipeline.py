@@ -34,7 +34,7 @@ from neuroscope.core.spike_analysis import (
 
 SPIKE_MEASURES = ("STTC", "Pearson", "Spearman")
 SIGNAL_MEASURES = ("wPLI", "Coherence", "PLV", "Pearson")
-# About 250 MB of 64-bit samples.
+# about 250 MB
 MAX_VALUES = 32_000_000
 
 

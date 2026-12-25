@@ -13,8 +13,8 @@ import pandas as pd
 
 from neuroscope.core.recording import empty_spikes
 
-READY = "ready"                # usable now
-SIMULATOR = "simulator"        # usable, but only as a simulator
+READY = "ready"
+SIMULATOR = "simulator"        # simulator only
 NOT_INSTALLED = "not installed"
 NOT_CONNECTED = "not connected"
 
@@ -55,12 +55,10 @@ class StreamInfo:
 
 @dataclass
 class StreamChunk:
-    """
-    A stretch of live data.
+    """A stretch of live data.
 
     ``start_s`` counts from the opening of the connection, on the device's
-    own clock. Spike times use the same clock. ``lost_s`` is time that the
-    source knows is missing just before this chunk.
+    own clock.
     """
 
     start_s: float
@@ -72,14 +70,7 @@ class StreamChunk:
 
 
 class LiveSource(ABC):
-    """
-    A device or simulator that delivers data continuously.
-
-    ``open``, ``chunks`` and ``close`` are always called from one background
-    thread, because some devices only accept calls from the thread that
-    opened them. ``chunks`` must return control at least once a second, if
-    need be by yielding None, so that the user can always stop.
-    """
+    """A device or simulator that delivers data continuously."""
 
     title: str = "Live source"
 

@@ -1,16 +1,8 @@
 """
 The three.js scenes, as a Streamlit component without a build step.
 
-``web/scene.js``, ``web/world.js`` and ``web/lesson.js`` are the readable
-sources. ``web/vendor/three.bundle.js`` is three.js 0.188.0 (MIT) with the
-add-ons named in ``three.entry.js``. It was made with
-
-    esbuild three.entry.js --bundle --minify --format=iife --global-name=THREE
-
-``web/pals.js`` moves the models of Nova and Pixel. ``web/mascot.js`` shows them
-on the pages outside the world, from pictures made with ``tools/draw_pals.html``.
-
-Everything is served by the app itself, so the scenes need no internet.
+``web/scene.js``, ``web/world.js`` and ``web/lesson.js`` are the
+readable sources.
 """
 
 from __future__ import annotations
@@ -35,11 +27,9 @@ def scene(
     data: dict[str, Any], key: str, height: int = 640,
     classic: Callable[[], go.Figure] | None = None,
 ) -> None:
-    """
-    Show a scene from ``visualization.scene_data``.
+    """Show a scene from ``visualization.scene_data``.
 
-    ``classic`` makes the Plotly view with the same values. It is used in the
-    classic look, and when the browser cannot draw with WebGL.
+    ``classic`` makes the Plotly view with the same values.
     """
     if not use_scenes():
         if classic is not None:

@@ -52,7 +52,7 @@ def check(app):
 
 def finish(app):
     job = app.session_state["lab_job"]
-    if job is not None:         # it may be over before the page is drawn
+    if job is not None:         # may finish before the page is drawn
         job.wait(60)
     return check(app.run())
 
@@ -74,7 +74,7 @@ def test_every_view_of_an_experiment(open_page, saved, key, view):
     check(app)
     asked = [i.value for i in app.info]
     if view == openloop.EACH and key == "synchronization":
-        pass                 # its stimuli are only in the treated group
+        pass                 # only in the treated group
     assert not any("This session was made from" in i for i in asked)
 
 
@@ -213,7 +213,7 @@ def test_every_document_is_there_and_opens(open_page):
         app = open_page("Scientific Documentation")
         app.selectbox(key="lab_document").set_value(name).run()
         check(app)
-        # Links to files would lead nowhere inside the app.
+        # no file links in the app
         for part in app.markdown:
             assert not re.search(r"\]\((?!https?://)", part.value), name
 

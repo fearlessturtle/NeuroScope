@@ -335,7 +335,7 @@ def _streams(path: str) -> list[str]:
         if folder and (folder.is_dir() or folder.name == "structure.oebin"):
             return sources.list_file_streams(folder)
     except (ValueError, OSError):
-        pass    # the same problem is reported when the file is opened
+        pass    # reported when the file opens
     return []
 
 

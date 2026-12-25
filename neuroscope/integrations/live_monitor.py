@@ -1,9 +1,8 @@
 """
 Continuous acquisition in the background.
 
-One worker thread opens the source, reads it chunk by chunk and closes it.
-The interface only takes snapshots, so a slow page never holds up the device
-and a slow device never freezes the page.
+One worker thread opens the source, reads it chunk by chunk and closes
+it.
 """
 
 from __future__ import annotations
@@ -36,13 +35,9 @@ def _default_source() -> LiveSource:
 
 
 class LiveMonitor:
-    """
-    Record from a live source.
+    """Record from a live source.
 
-    Times come from the device clock. Paused stretches and lost connections
-    are cut out, and ``events`` notes where. All spikes are kept. Of the
-    signal only the latest ``keep_signal_s`` seconds are kept, because 64
-    channels at 25 kHz fill about 6 MB every second.
+    Times come from the device clock.
     """
 
     def __init__(
@@ -85,7 +80,7 @@ class LiveMonitor:
         with self.lock:
             if self.status in ACTIVE:
                 return
-            # A worker that is still closing would write into the new session.
+            # wait for the old worker
             if self.worker is not None and self.worker.is_alive():
                 raise RuntimeError(
                     "The previous connection is still closing. Try again "
@@ -158,7 +153,7 @@ class LiveMonitor:
             except (ConnectionError, TimeoutError, OSError) as error:
                 failures += 1
                 with self.lock:
-                    # A first connection that fails is reported at once.
+                    # report a failed first connection
                     first = self.info is None or (
                         not received and self.recorded_s == 0
                     )
@@ -402,11 +397,10 @@ def calculate_live_channel_rates(
 def detect_live_anomalies(
     spikes: pd.DataFrame, window_s: float = 1.0, now_s: float | None = None
 ) -> dict[str, Any]:
-    """
-    Compare the latest window with the ten before it.
+    """Compare the latest window with the ten before it.
 
     Alerts when the rate is more than 3 standard deviations above their
-    mean. At least 3 earlier windows are needed.
+    mean.
     """
     if window_s <= 0:
         raise ValueError("window_s must be positive.")
