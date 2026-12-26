@@ -124,6 +124,28 @@ def _lesson(args: argparse.Namespace) -> int:
     return 0
 
 
+def _piano(args: argparse.Namespace) -> int:
+    """Both networks as one file, which the web page of the piano reads."""
+    import json
+
+    from neuroscope.learning.piano import culture, network
+
+    played = culture.practise(culture.Practice(seed=args.seed))
+    composer = network.train(seed=args.seed)
+    for condition in culture.CONDITIONS:
+        print(f"{condition:26} {played.level(condition, False).mean():4.0f}% "
+              f"-> {played.level(condition).mean():4.0f}%")
+    if args.output:
+        Path(args.output).write_text(json.dumps({
+            "origin": "synthetic", "keys": culture.KEYS,
+            "right": [culture.KEYS.index(n) for n in culture.PHRASE],
+            "takes": played.takes, "sleep": played.sleep,
+            "composer": json.loads(composer.to_json()),
+        }, separators=(",", ":")), encoding="utf-8")
+        print(f"Written to {args.output}")
+    return 0
+
+
 def _learn(args: argparse.Namespace) -> int:
     from dataclasses import fields, replace
 
@@ -237,6 +259,13 @@ def main(arguments: list[str] | None = None) -> int:
     learn.add_argument("-o", "--output",
                        help="folder for a zip with all results")
     learn.set_defaults(run=_learn)
+
+    piano = commands.add_parser(
+        "piano", help="let two simulated networks learn a sonata")
+    piano.add_argument("--seed", type=int, default=1)
+    piano.add_argument("-o", "--output",
+                       help="JSON with what they play, and the sleep")
+    piano.set_defaults(run=_piano)
 
     methods = commands.add_parser("methods", help="write the methods document")
     methods.add_argument("path")

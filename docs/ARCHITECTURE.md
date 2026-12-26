@@ -32,6 +32,7 @@ neuroscope/
     cortical_labs/learning_*.py      the learning lab in the simulator of cl-sdk
     datasets.py            catalogue of public datasets
   learning/                the Neural Learning Lab: protocols, simulated cultures, experiments, sessions
+    piano/                 two networks that learn a sonata: a culture that sleeps, and one from scratch
   case_studies/            a real question, its method and its results
   visualization/           Plotly figures from results, and scene_data.py and world_data.py for three.js
   exports/                 CSV, JSON, NumPy, PNG, PDF, zip

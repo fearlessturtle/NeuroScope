@@ -86,7 +86,7 @@ NeuroScope is for people who work with electrode recordings, or want to learn ho
 | **Guide** | What NeuroScope is for, and three walkthroughs for a first session |
 | **Case Study** | Alpha power with eyes open against eyes closed, in 30 people of a public dataset |
 | **Teach the Neurons** | A simulated network learns a game, such as the double slit, against two control groups |
-| **Neural Learning Lab** | Six experiments on plasticity with controls and statistics, four games, a history of sessions, and documents |
+| **Neural Learning Lab** | Six experiments on plasticity with controls and statistics, four games, two networks at a piano, a history of sessions, and documents |
 | **Experiment Builder** | Closed-loop rules such as "when this channel fires, stimulate that one", tried on a simulator |
 | **Data Export** | CSV, JSON, NumPy, PNG, and a PDF report, each with origin, sampling rate and settings |
 | **Methods and Limits** | Mathematical basis, assumptions, limits and references for every analysis |
@@ -120,12 +120,19 @@ The **Neural Behavior Lab** lets a simulated network play. Two of the games are 
 
 With the settings of **Teach the Neurons**, the taught networks were right about the double slit in 59% of the first tenth of the lesson and 76% of the last. Nobody can do better than 88%. Networks with random feedback ended at 48%, and those without feedback at 49% (means of 16 networks each).
 
+In **Neurons at the Piano**, two networks learn the opening of Beethoven's sonata op. 27 no. 2. Simulated cultures play four bars on nine keys, hear only whether a key was right, and sleep between the lessons. Next to them, a recurrent network written from scratch in NumPy learns twelve bars and composes new ones. A recording from a CL1, or any other with spikes, can choose the keys too.
+
+![Neurons at the Piano](docs/images/piano.png)
+
+With the default settings, right notes went from 20% to 71%. Networks with random feedback ended at 15%, and guessing gives 11% (means of 16 networks each). That sleep keeps what was learned is a rule of the model, not a finding.
+
 - **Everything the lab runs is simulated**, and the ways in which it changes are written into it. No result is evidence about living neurons, and nothing in the network is quantum.
 - Protocols can be saved as programs for the CL API, and recordings of them analysed. The programs run in the cl-sdk simulator and stop if they find a physical CL1. They have never run on one.
 
 ```bash
 python -m neuroscope learn --list
 python -m neuroscope learn habituation --cultures 10 --seed 1 -o results
+python -m neuroscope piano -o piano.json
 ```
 
 The [documents of the lab](docs/neural_learning_lab/README.md) explain neurons, plasticity, each experiment and the quantum physics from zero.
@@ -236,7 +243,7 @@ pip install "pytest>=8" "tables>=3.10" "pyzmq>=26"
 python -m pytest
 ```
 
-The 690 tests check the analysis against synthetic data with known answers, open every page with normal and damaged recordings, imitate devices that disconnect, check the case study, the closed-loop rules, the lessons and the learning lab against known answers, and compare the 3D scenes with the values behind them. They passed on Linux with Python 3.12 and 3.14. They need no hardware or network.
+The 722 tests check the analysis against synthetic data with known answers, open every page with normal and damaged recordings, imitate devices that disconnect, check the case study, the closed-loop rules, the lessons and the learning lab against known answers, and compare the 3D scenes with the values behind them. They passed on Linux with Python 3.12 and 3.14. They need no hardware or network.
 
 ## Licence
 

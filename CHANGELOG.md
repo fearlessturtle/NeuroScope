@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.3.0
+
+**New**
+
+- **Neurons at the Piano**, a page of the Neural Learning Lab. Simulated cultures learn four bars of a sonata from feedback, against three control groups, and sleep between the lessons.
+- A recurrent neural network written from scratch in NumPy learns the same sonata and composes.
+- Any recording with spikes, such as one from a CL1, can choose the keys.
+- `python -m neuroscope piano` runs both networks without the app.
+
 ## 7.2.3
 
 - Shorter comments and docstrings. Nothing in the app changes.

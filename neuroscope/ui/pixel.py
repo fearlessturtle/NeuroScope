@@ -65,6 +65,15 @@ PAGES = {
         "First a test, then training, then a test at once and one much later. "
         "What is still there at the end was kept.",
     ],
+    "Neurons at the Piano": [
+        "Simulated cells learn four bars of a sonata. They hear if a key was "
+        "right, and nothing else. At first it sounds terrible. I left the "
+        "room.",
+        "Then they sleep, all silent and all awake together, once a second. "
+        "Shh.",
+        "Next to them sits another kind of network, written from scratch. It "
+        "learns the piece in seconds and makes up its own bars.",
+    ],
     "Neural Behavior Lab": [
         "Here the network plays: the double slit and the qubit lock from "
         "quantum physics, a maze, and shapes. My favourite is the double slit.",
@@ -201,6 +210,30 @@ THINGS = {
     "95% interval": "The range that most likely holds the true value.",
     "wilcoxon": "How surprising the result would be by pure chance. A tiny p "
                 "means very surprising.",
+    "right notes over": "Only the lines with honest feedback climb. Look at "
+                        "the steps between two lessons: who slept has kept "
+                        "more.",
+    "right notes": "How many keys were the right ones. Guessing gives 11%.",
+    "twins kept awake": "The twins that had to stay awake.",
+    "random feedback, end": "The twins that were praised at random.",
+    "lost in a break": "How much worse a lesson starts than the last one "
+                       "ended.",
+    "played": "Bright marks are right keys, the others "
+                                     "are wrong. Before the lessons it is "
+                                     "guessing.",
+    "the last sleep": "All electrodes are silent and then active together. "
+                      "These are slow waves.",
+    "how wrong it is": "The error falls while it reads the piece again and "
+                       "again.",
+    "next triplet note": "How often its first choice is the sonata's own "
+                         "note.",
+    "next bass chord": "The same for the left hand.",
+    "next note of the tune": "The same for the melody.",
+    "bars that are new": "Bars that are not in the sonata. They can still be "
+                         "ugly.",
+    "what it composed": "New music. The colours are the three parts.",
+    "what the recording played": "The electrodes choose among the three notes "
+                                 "of each chord. Shaded parts are silences.",
     "good moves during": "If only the taught line climbs, teaching worked. If "
                          "all climb, something else did it.",
     "right answers during": "If only the taught line climbs, teaching worked. "

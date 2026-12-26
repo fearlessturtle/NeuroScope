@@ -8,7 +8,7 @@ import streamlit as st
 
 from neuroscope.core import connectivity as links
 from neuroscope.core.network_analysis import channel_activity_matrix
-from neuroscope.core.pipeline import signal_part, working_channels
+from neuroscope.core.pipeline import signal_part
 from neuroscope.core.recording import EEG, Recording
 from neuroscope.core.signal_processing import robust_scale
 from neuroscope.core.spike_analysis import firing_rate_by_channel

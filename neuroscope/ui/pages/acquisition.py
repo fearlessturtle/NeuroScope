@@ -7,7 +7,6 @@ from pathlib import Path
 
 import streamlit as st
 
-from neuroscope.core.pipeline import working_channels
 from neuroscope.core.recording import MODALITIES, OTHER, Recording
 from neuroscope.integrations import datasets, sources
 from neuroscope.integrations.base import READY, SIMULATOR
