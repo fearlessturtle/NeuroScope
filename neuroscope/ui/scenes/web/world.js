@@ -1116,7 +1116,7 @@
           button("Places", () => this.map(), { title: "All places (M)" }), button("What is this?", () => this.book(), { title: "Explanations (H)" }), button("Tour", () => this.tour(0), { title: "Guided tour (T)" }),
           this.soundButton = button("Sound off", () => this.toggleSound(), { title: "The sound of the spikes", "aria-pressed": "false" }),
           this.detail = button("Detail: auto", () => this.nextDetail()),
-          button("Simple view", () => world.send({ go: "Dashboard", id: Date.now() }), { class: "strong", title: "The app without the 3D world" })));
+          this.piano(), button("Simple view", () => world.send({ go: "Dashboard", id: Date.now() }), { class: "strong", title: "The app without the 3D world" })));
       this.mapView = el("canvas", { class: "mini", width: 168, height: 168, "aria-hidden": "true" });
       this.count = el("div", { class: "count" });
       this.side = el("aside", { class: "card panel", hidden: true, "aria-live": "polite" });
@@ -1160,10 +1160,12 @@
     escape() { if (this.open === "intro") this.start(); else if (this.open) this.hide(); else { this.world.route = null; this.guide = null; this.card(null); } }
     closer() { return button("Close", () => this.hide(), { class: "close" }); }
 
+    piano() { return button("Piano exhibition", () => el("a", { href: this.data.exhibition, target: "_blank", rel: "noopener" }).click(), { title: "The Conscious Machine, in a new tab" }); }
+
     intro() {
       const d = this.data;
       this.show("intro", el("h1", {}, "NeuroScope"), el("p", { class: "lead" }, d.in_short),
-        el("div", { class: "choices" }, button("Take the tour", () => { this.start(); this.tour(0); }, { class: "strong" }), button("Fly on my own", () => this.start()), button("What is this?", () => { this.after = "intro"; this.book(); }), button("Simple view", () => this.world.send({ go: "Dashboard", id: Date.now() }))),
+        el("div", { class: "choices" }, button("Take the tour", () => { this.start(); this.tour(0); }, { class: "strong" }), button("Fly on my own", () => this.start()), button("What is this?", () => { this.after = "intro"; this.book(); }), button("Simple view", () => this.world.send({ go: "Dashboard", id: Date.now() })), this.piano()),
         el("p", { class: "note" }, el("b", { style: `color:${d.origin.color}` }, `${d.origin.icon} ${d.origin.label}`), ` ${d.origin.text}${d.array.cells ? " The laboratory, the cells and the character are drawings." : " The laboratory and the character are drawings."} The light above each electrode is data.`));
       if (innerWidth > innerHeight) this.say(this.data.cat.hello);     // no room on a phone
     }

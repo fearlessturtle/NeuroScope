@@ -93,6 +93,7 @@ def _texts(recording: Recording | None) -> dict[str, Any]:
     return {
         "places": places, "array_place": array, "cat": explain.CAT,
         "in_short": explain.IN_SHORT, "why": explain.WHY,
+        "exhibition": explain.EXHIBITION,
         "basics": [{**asdict(step), "picture": picture(step.drawing)}
                    for step in explain.BASICS],
         "charts": [asdict(chart) for chart in explain.CHARTS],

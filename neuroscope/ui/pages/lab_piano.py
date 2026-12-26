@@ -6,6 +6,7 @@ import streamlit as st
 
 from neuroscope.core.recording import SYNTHETIC, Recording
 from neuroscope.learning.piano import culture, network, performance, score
+from neuroscope.ui import explain
 from neuroscope.ui.components import (
     chart,
     header,
@@ -16,8 +17,6 @@ from neuroscope.ui.components import (
     table,
 )
 from neuroscope.visualization import piano as charts
-
-PIANO = "https://fearlessturtle.github.io/player-piano/"
 
 
 @st.cache_resource(show_spinner=False, max_entries=6)
@@ -40,7 +39,8 @@ def render(recording: Recording | None) -> None:
         "No living cells play here. The first network imitates a culture on "
         "an electrode array, and both how it learns and what sleep does were "
         "written into it. The second is an ordinary artificial network. "
-        f"[The Conscious Machine]({PIANO}) puts them at a piano in the dark."
+        f"[The Conscious Machine]({explain.EXHIBITION}) puts them at "
+        "a piano in the dark."
     )
     with section("1. The simulated neurons practise"):
         _culture()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.3.1
+
+- **Piano exhibition**, a button in the 3D world, opens [The Conscious Machine](https://fearlessturtle.github.io/player-piano/).
+
 ## 7.3.0
 
 **New**

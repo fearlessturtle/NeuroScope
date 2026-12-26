@@ -1,3 +1,3 @@
 """NeuroScope: analysis of neural recordings from many sources."""
 
-__version__ = "7.3.0"
+__version__ = "7.3.1"

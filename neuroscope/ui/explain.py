@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+EXHIBITION = "https://fearlessturtle.github.io/player-piano/"
+
 IN_SHORT = (
     "Nerve cells talk with tiny electrical pulses. Electrodes can listen, "
     "but what they pick up is thousands of numbers per second. NeuroScope "

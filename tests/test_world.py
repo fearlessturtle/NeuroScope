@@ -88,6 +88,7 @@ def test_the_world_opens_with_a_labelled_example(open_page):
     app = open_page(WORLD)
     assert not app.exception
     data = sent(app)
+    assert data["exhibition"] == explain.EXHIBITION
     assert data["origin"]["label"] == "SYNTHETIC"
     assert len(data["array"]["nodes"]) == 64 and data["array"]["cells"]
     assert data["network"]["links"]
