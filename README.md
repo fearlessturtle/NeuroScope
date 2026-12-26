@@ -2,6 +2,8 @@
 
 NeuroScope records, analyses and visualizes neural signals. It opens recordings from the Cortical Labs CL1, Open Ephys, Mentalab Explore, EDF, CSV and NumPy, and treats them all the same way: signal cleaning, spectra, spikes, bursts, connectivity and interactive 3D views.
 
+**[Try it in your browser](https://fearlessturtle.github.io/neuroscope/)**, with nothing to install.
+
 You need no hardware to try it. NeuroScope generates synthetic recordings with known spikes and links, and the CL SDK includes a simulator. **The app marks every recording as synthetic, simulated, recorded or of unknown origin, on every page and in every export.**
 
 ![The 3D world: a laboratory with an electrode array in the middle](docs/images/world.png)
