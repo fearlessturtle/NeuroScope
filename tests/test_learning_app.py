@@ -50,10 +50,11 @@ def check(app):
     return app
 
 
-def finish(app):
+def finish(app, timeout_s=60):
     job = app.session_state["lab_job"]
     if job is not None:         # may finish before the page is drawn
-        job.wait(60)
+        job.wait(timeout_s)
+        assert not job.running, f"still running after {timeout_s} s"
     return check(app.run())
 
 
@@ -233,7 +234,7 @@ def test_an_experiment_goes_through_the_cl_simulator(open_page):
     app.radio(key="lab_habituation_view").set_value(openloop.DEVICE).run()
     app.slider(key="lab_device_count").set_value(2).run()
     button(app, "Run through the CL API").click().run()
-    app = finish(app)
+    app = finish(app, timeout_s=300)     # starts new processes, slow on Windows
     newest = History(default_folder()).all()[0]
     assert newest.origin == "simulated" and "CL1" in newest.source
     app.radio(key="lab_habituation_view").set_value(openloop.PLACES).run()
