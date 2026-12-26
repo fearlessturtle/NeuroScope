@@ -248,6 +248,24 @@ Defaults are starting points for a first look, not validated settings. Tune them
 
 **References.** [Kagan et al. 2022 (Cortical Labs)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9747182); [Williams 1992](https://doi.org/10.1007/BF00992696); [Frémaux and Gerstner 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717313).
 
+## Simulated cultures that practise and sleep
+
+**Basis.** At every step, one sense for the harmony and one for the place in the triplet are pulsed. Nine groups of three electrodes stand for nine keys, and the busiest group plays. The rule is that of teaching a simulated network, with rare outcomes weighted more. Every break takes away 60% of what is new in the connections. In sleep, the electrodes are silent and active in turn. In each active phase, four steps of the music run through the network, and each one moves 5% of what is new in the connections it uses to the part that breaks do not touch.
+
+**Assumes.** That sleep protects memories by replaying them. Replay was seen in sleeping rats, and cortical cultures have a state that resembles sleep. That a culture replays a lesson is our assumption, and it is put in by hand.
+
+**Limits.** The advantage of sleep follows from the rule, so it is no evidence about sleep. The senses tell the network where it is in the music, so it learns which key belongs to which place, not to remember a sequence. No value was fitted to data.
+
+**References.** [Williams 1992](https://doi.org/10.1007/BF00992696); [Wilson and McNaughton 1994](https://pubmed.ncbi.nlm.nih.gov/8036517/); [Hinard et al. 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC6621272).
+
+## The artificial network that composes
+
+**Basis.** One recurrent layer of 40 units with the hyperbolic tangent, and three softmax outputs: the triplets, the bass and the tune. It gets the last note of each part and the place in the bar, and is trained to predict the next step by backpropagation through time and Adam. To compose, it draws each note from its own prediction. The temperature is called freedom.
+
+**Assumes.** That a piece of music can be cut into steps of a triplet.
+
+**Limits.** It has seen twelve bars of one piece, and none were held back for a test. Its accuracy is therefore memory, not musical skill. More freedom gives more new bars and more wrong notes.
+
 ## About the references
 
 Papers with authors at Harvard-affiliated hospitals or Boston University are cited for their methods only. NeuroScope is not connected to these institutions and contains none of their data.

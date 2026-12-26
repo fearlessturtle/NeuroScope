@@ -6,7 +6,7 @@ import numpy as np
 from nova import BLUE, COAT, DARK, ICE, NAVY, STEEL, mix, paint
 from shapes import (
     ball, both, box, chain, curve, drum, join, limb, lock, mesh, noise, patch, placed,
-    ring, smin, smooth, without,
+    ring, smin, smooth,
 )
 
 FUR = (0.24, 0.35, 0.58, 0.85, 0, 0)

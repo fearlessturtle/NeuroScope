@@ -45,6 +45,7 @@ PAGES = {
         "Neural Synchronization": ("lab_synchronization", "graphic_eq", False),
         "Memory & Retention": ("lab_retention", "history_toggle_off", False),
         "Neural Behavior Lab": ("lab_behavior", "stadia_controller", False),
+        "Neurons at the Piano": ("lab_piano", "piano", False),
         "Experiment History": ("lab_history", "history", False),
         "Scientific Documentation": ("lab_docs", "library_books", False),
     },

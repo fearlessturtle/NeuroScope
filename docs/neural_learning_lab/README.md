@@ -29,6 +29,7 @@ Open the group **Neural Learning Lab** in the sidebar. **Learning Overview** is 
 | Neural Synchronization | Experiment 5 |
 | Memory & Retention | Experiment 6 |
 | Neural Behavior Lab | Double slit, qubit lock, navigation and pattern discrimination |
+| Neurons at the Piano | Simulated cultures and a network written from scratch learn a sonata. The cultures sleep between lessons |
 | Experiment History | Compare sessions, add notes, open and delete them |
 | Scientific Documentation | These documents |
 
