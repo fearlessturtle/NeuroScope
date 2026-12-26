@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
+from cl._sim._data_buffer import SPIKE_SAMPLES_TOTAL
 from cl.sim import (
     DataSourceBatch,
     DataSourceSpike,
@@ -13,6 +15,10 @@ from cl.sim import (
 
 from neuroscope.integrations.cortical_labs.response_model import RATE
 from neuroscope.learning.culture import CultureSettings, LearningCulture
+
+# The culture has no waveforms. Without this, cl-sdk looks for them in its
+# short buffer, and its recorder stops when the buffer has moved on.
+FLAT = np.zeros(SPIKE_SAMPLES_TOTAL, np.float32)
 
 
 class LearningSource(SimulatorDataSource):
@@ -51,6 +57,6 @@ class LearningSource(SimulatorDataSource):
         last = from_timestamp + frame_count - 1
         return DataSourceBatch(spikes=[
             DataSourceSpike(min(last, max(from_timestamp, int(t * RATE))),
-                            int(c))
+                            int(c), FLAT, 0.0)
             for t, c in zip(times, channels)
         ])

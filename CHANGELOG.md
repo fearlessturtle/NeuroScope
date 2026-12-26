@@ -3,6 +3,7 @@
 ## 7.3.1
 
 - **Piano exhibition**, a button in the 3D world, opens [The Conscious Machine](https://fearlessturtle.github.io/player-piano/).
+- Learning experiments through the CL simulator no longer hang on Windows.
 
 ## 7.3.0
 

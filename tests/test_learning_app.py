@@ -240,3 +240,16 @@ def test_an_experiment_goes_through_the_cl_simulator(open_page):
     app.radio(key="lab_habituation_view").set_value(openloop.PLACES).run()
     check(app)
     assert any("made from recordings" in i.value for i in app.info)
+
+
+@pytest.mark.skipif(not learning_run.simulator_available(),
+                    reason="cl-sdk is not installed")
+def test_spikes_for_the_simulator_have_waveforms():
+    """Without them, the recorder of cl-sdk can stop, and its loop hangs."""
+    from neuroscope.integrations.cortical_labs.learning_source import (
+        LearningSource,
+    )
+    source = LearningSource(seed=1)
+    source.open()
+    spikes = source.read(0, 50_000).spikes
+    assert spikes and all(s.samples is not None for s in spikes)
